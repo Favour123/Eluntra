@@ -151,7 +151,7 @@
     --default-transition-duration: .15s;
     --default-transition-timing-function: cubic-bezier(.4, 0, .2, 1);
     --default-font-family: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
-    --default-mono-font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+    --default-mono-font-family: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
     --font-display: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
   }
 
@@ -2419,12 +2419,8 @@
     vertical-align: top;
   }
 
-  .font-display {
+  .font-display, .font-mono {
     font-family: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
-  }
-
-  .font-mono {
-    font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   .text-2xl {

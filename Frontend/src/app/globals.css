@@ -4,7 +4,7 @@
 @theme inline {
   --font-display: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
 
   --color-eluntra-navy: #0a2239;
   --color-eluntra-navy-deep: #050c16;
