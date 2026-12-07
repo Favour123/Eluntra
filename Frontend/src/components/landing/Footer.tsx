@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { ArrowUp, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { ELUNTRA_LOGO_MARK } from '../../data/eluntraData';
 import { SEO_TOOLS, SEO_TOOL_CATEGORIES, type SeoToolItem } from '../../data/seoTools';
 import type { WorkspaceModuleId } from '../../types/eluntra';
@@ -222,16 +222,7 @@ export function Footer({ onLaunchTool, onOpenWorkspace }: FooterProps) {
       {/* Row 4: Crisp Stackgate-inspired bottom copyright & attribution bar */}
       <div className="flex flex-col items-center justify-between gap-3 bg-[#02050A] px-4 py-6 text-center font-mono text-[10px] tracking-[0.14em] text-white/55 uppercase sm:px-6 sm:text-[11px] sm:tracking-[0.18em] md:flex-row md:px-10 md:text-left">
         <span>© ELUNTRA | {new Date().getFullYear()}</span>
-        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-          <span>PDF · IMAGE · VIDEO · PRESENTATIONS</span>
-          <a
-            href="#top"
-            className="inline-flex items-center gap-1.5 text-cyan-300/90 transition-colors hover:text-white"
-          >
-            <span>Top</span>
-            <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-        </div>
+        <span>PDF · IMAGE · VIDEO · PRESENTATIONS</span>
       </div>
     </footer>
   );

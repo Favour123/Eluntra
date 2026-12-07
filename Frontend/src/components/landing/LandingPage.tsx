@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { SeoToolItem } from '@/data/seoTools';
 import { useTheme } from '@/hooks/useTheme';
 import type { WorkspaceModuleId } from '@/types/eluntra';
+import { BackToTopButton } from './BackToTopButton';
 import { CapabilityMarquee } from './CapabilityMarquee';
 import { FlagshipWorkflow } from './FlagshipWorkflow';
 import { Footer } from './Footer';
@@ -84,6 +85,7 @@ export function LandingPage() {
         onOpenWorkspace={(m) => handleOpenWorkspace(m)}
         onLaunchTool={handleLaunchTool}
       />
+      <BackToTopButton showAfter={480} />
     </div>
   );
 }
