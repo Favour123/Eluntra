@@ -1,0 +1,124 @@
+/* [project]/src/components/fan-gallery.css [app-client] (css) */
+.fan-gallery {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  color: inherit;
+  padding: 32px 0 20px;
+  overflow: clip;
+}
+
+.fan-gallery .fan-gallery-heading {
+  text-align: center;
+  margin: 0 0 24px;
+  padding: 0 16px;
+  font-family: inherit;
+}
+
+.fan-gallery-heading h2 {
+  font: inherit;
+  letter-spacing: -.025em;
+  margin: 0;
+  font-size: clamp(1.5rem, 4cqw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.fan-gallery-heading p {
+  font: inherit;
+  margin: 12px 0 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.fan-gallery-stage {
+  isolation: isolate;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  caret-color: #0000;
+  width: 100%;
+  height: 320px;
+  min-height: 120px;
+  position: relative;
+}
+
+.fan-gallery-card {
+  appearance: none;
+  contain: layout style paint;
+  isolation: isolate;
+  aspect-ratio: .8;
+  cursor: pointer;
+  text-align: left;
+  backface-visibility: hidden;
+  transform-origin: 50%;
+  background: none;
+  border: 0;
+  border-radius: 18px;
+  width: 176px;
+  padding: 0;
+  transition: box-shadow .25s;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  box-shadow: 0 20px 42px -18px #0a223947, 0 4px 12px -4px #0a22391f;
+  container-type: inline-size;
+}
+
+.fan-gallery-card[aria-current="true"] {
+  box-shadow: 0 28px 56px -18px #0883955c, 0 8px 20px -6px #0a22392e;
+}
+
+.fan-gallery-card-content {
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  display: flex;
+}
+
+.fan-gallery.is-active {
+  z-index: 1;
+  position: relative;
+  overflow: visible clip;
+}
+
+.fan-gallery.is-animating {
+  z-index: 1;
+  position: relative;
+  overflow: visible;
+}
+
+.fan-gallery-stage.is-moving .fan-gallery-card {
+  will-change: transform;
+}
+
+.fan-gallery-card img {
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.fan-gallery-card:focus-visible {
+  outline-offset: -3px;
+  outline: 2px solid #088395;
+}
+
+.fan-gallery:not([data-ready]) .fan-gallery-stage, .fan-gallery:not([data-ready]) .fan-gallery-heading {
+  visibility: hidden;
+}
+
+@media (max-width: 600px) {
+  .fan-gallery {
+    padding-top: 24px;
+  }
+}
+
+/*# sourceMappingURL=src_components_fan-gallery_css_1igg3k2-ikub5._.single.css.map*/

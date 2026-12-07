@@ -1,0 +1,295 @@
+@import "tailwindcss";
+@custom-variant dark (&:is(.dark, .dark *));
+
+@theme inline {
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-eluntra-navy: #0a2239;
+  --color-eluntra-navy-deep: #050c16;
+  --color-eluntra-teal: #088395;
+  --color-eluntra-cyan: #0ea5b7;
+  --color-eluntra-ice: #f3f8fa;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #0f172a;
+    background-color: #ffffff;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  html.dark {
+    color: #e2e8f0;
+    background-color: #050c16;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  button, a, input, select, textarea {
+    outline-color: #088395;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle SupportIQ-inspired dot-grid canvas texture */
+.eluntra-dot-grid {
+  background-image: radial-gradient(rgba(10, 34, 57, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.dark .eluntra-dot-grid {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Frosted Glassmorphism + Prism specular rim */
+.glass-prism {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(243, 248, 250, 0.72) 50%,
+    rgba(255, 255, 255, 0.8) 100%
+  );
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 12px 36px -12px rgba(10, 34, 57, 0.08);
+}
+
+.dark .glass-prism {
+  background: linear-gradient(
+    135deg,
+    rgba(15, 29, 49, 0.76) 0%,
+    rgba(9, 20, 36, 0.68) 50%,
+    rgba(13, 30, 50, 0.76) 100%
+  );
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 16px 40px -12px rgba(0, 0, 0, 0.48);
+}
+
+/* Stackgate-inspired smooth horizontal marquee */
+@keyframes eluntra-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-eluntra-marquee {
+  display: flex;
+  width: max-content;
+  animation: eluntra-marquee 34s linear infinite;
+}
+
+.animate-eluntra-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Stackgate-inspired kinetic double-layer vertical text roll */
+.kinetic-roll {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  line-height: 1.35;
+}
+
+.kinetic-roll-inner {
+  display: block;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kinetic-roll:hover .kinetic-roll-inner,
+.kinetic-roll:focus-visible .kinetic-roll-inner {
+  transform: translateY(-100%);
+}
+
+/* Stackgate-inspired expanding underline & monumental footer glow breath */
+.kinetic-underline {
+  position: relative;
+}
+
+.kinetic-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 1.5px;
+  width: 100%;
+  background: linear-gradient(90deg, #088395, #22d3ee);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kinetic-underline:hover::after,
+.kinetic-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+@keyframes eluntra-glow-breathe {
+  0%, 100% {
+    opacity: 0.38;
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    opacity: 0.62;
+    transform: translateX(-50%) scale(1.08);
+  }
+}
+
+.animate-eluntra-glow {
+  animation: eluntra-glow-breathe 6s ease-in-out infinite;
+}
+
+/* Floating Rounded Frosted Glass Capsule Navbar (inspired by Stackgate capsule) */
+.glass-nav-capsule {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(243, 248, 250, 0.74) 100%
+  );
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 12px 32px -12px rgba(10, 34, 57, 0.14),
+    0 2px 6px -2px rgba(10, 34, 57, 0.06);
+}
+
+.dark .glass-nav-capsule {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 21, 37, 0.78) 0%,
+    rgba(5, 12, 22, 0.72) 100%
+  );
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 16px 40px -12px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(14, 165, 183, 0.08);
+}
+
+/* Alive Eyes natural organic blinking */
+@keyframes eluntra-eyelid-blink {
+  0%, 91%, 95%, 100% {
+    transform: scaleY(1);
+  }
+  93% {
+    transform: scaleY(0.08);
+  }
+}
+
+.animate-eyelid-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eluntra-eyelid-blink 4.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Floating ambient prism orbs */
+@keyframes eluntra-orb-float {
+  0%, 100% {
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-48%, 14px, 0) scale(1.06);
+  }
+}
+
+.animate-orb-float {
+  animation: eluntra-orb-float 9s ease-in-out infinite;
+}
+
+@keyframes eluntra-orb-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.08);
+  }
+}
+
+.animate-orb-drift {
+  animation: eluntra-orb-drift 11s ease-in-out infinite;
+}
+
+/* Crisp spring entrance for dropdowns & hero cascade */
+@keyframes eluntra-dropdown-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-dropdown-in {
+  animation: eluntra-dropdown-in 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes eluntra-hero-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-hero-rise {
+  opacity: 0;
+  animation: eluntra-hero-rise 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Alive pill CTA subtle specular glint sweep */
+@keyframes eluntra-pill-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  30%, 100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+.animate-pill-sheen {
+  animation: eluntra-pill-sheen 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-eluntra-marquee,
+  .animate-eluntra-glow,
+  .animate-eyelid-blink,
+  .animate-orb-float,
+  .animate-orb-drift,
+  .animate-dropdown-in,
+  .animate-hero-rise,
+  .animate-pill-sheen {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

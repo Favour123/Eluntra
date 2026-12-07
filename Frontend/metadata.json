@@ -1,0 +1,6 @@
+{
+  "name": "Eluntra",
+  "description": "Unified AI productivity and creative suite for presentations, PDFs, images, video, and brand design.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
