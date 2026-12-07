@@ -213,7 +213,7 @@ export function ModulesBento({ onOpenWorkspace }: ModulesBentoProps) {
                         Saved Brand Kit
                       </p>
                       <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                        #0A2239 · #088395 · Outfit
+                        #0A2239 · #088395 · Plus Jakarta Sans
                       </p>
                     </div>
                   </div>

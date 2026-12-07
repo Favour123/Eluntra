@@ -4063,7 +4063,7 @@ function ModulesBento({ onOpenWorkspace }) {
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                                                                                 className: "font-mono text-[11px] text-slate-500 dark:text-slate-400",
-                                                                                children: "#0A2239 · #088395 · Outfit"
+                                                                                children: "#0A2239 · #088395 · Plus Jakarta Sans"
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/src/components/landing/ModulesBento.tsx",
                                                                                 lineNumber: 215,
@@ -6989,7 +6989,7 @@ const CORPORATE_TEMPLATES = [
         accentColor: '#0EA5B7',
         surfaceColor: '#FFFFFF',
         textColor: '#0F172A',
-        headingFont: 'Outfit',
+        headingFont: 'Plus Jakarta Sans',
         bodyFont: 'Plus Jakarta Sans',
         aspectRatio: '16:9',
         masterLayouts: 8,
@@ -7004,7 +7004,7 @@ const CORPORATE_TEMPLATES = [
         accentColor: '#D4A84F',
         surfaceColor: '#FAFBFD',
         textColor: '#0F172A',
-        headingFont: 'Outfit',
+        headingFont: 'Plus Jakarta Sans',
         bodyFont: 'Plus Jakarta Sans',
         aspectRatio: '16:9',
         masterLayouts: 10
@@ -7018,7 +7018,7 @@ const CORPORATE_TEMPLATES = [
         accentColor: '#38BDF8',
         surfaceColor: '#F8FAFC',
         textColor: '#0F172A',
-        headingFont: 'Outfit',
+        headingFont: 'Plus Jakarta Sans',
         bodyFont: 'Plus Jakarta Sans',
         aspectRatio: '16:9',
         masterLayouts: 6
@@ -7145,7 +7145,7 @@ const INITIAL_BRAND_PROFILES = [
         secondaryColor: '#088395',
         accentColor: '#0EA5B7',
         surfaceColor: '#FFFFFF',
-        typography: 'Outfit Display + Plus Jakarta Sans',
+        typography: 'Plus Jakarta Sans (Display & Body)',
         logoUrl: ELUNTRA_LOGO_MARK,
         guidelines: 'Maintain 24px clear space around the orbital E mark. Pair deep midnight navy with clean white canvas and restrained ocean teal accents.'
     },
@@ -7157,7 +7157,7 @@ const INITIAL_BRAND_PROFILES = [
         secondaryColor: '#B88933',
         accentColor: '#D4A84F',
         surfaceColor: '#F8FAFC',
-        typography: 'Outfit SemiBold + Plus Jakarta Sans',
+        typography: 'Plus Jakarta Sans (SemiBold & Regular)',
         guidelines: 'Use deep navy surfaces for executive covers with muted brushed gold hairlines and tabular financial figures.'
     },
     {
@@ -7168,7 +7168,7 @@ const INITIAL_BRAND_PROFILES = [
         secondaryColor: '#0D9488',
         accentColor: '#14B8A6',
         surfaceColor: '#F8FAFC',
-        typography: 'Outfit Bold + Plus Jakarta Sans',
+        typography: 'Plus Jakarta Sans (Bold & Regular)',
         guidelines: 'High-contrast dark spruce typography on crisp neutral surfaces for technical briefs and investor decks.'
     }
 ];
