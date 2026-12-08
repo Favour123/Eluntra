@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import type { SeoToolItem } from '@/data/seoTools';
 import { useTheme } from '@/hooks/useTheme';
 import type { WorkspaceModuleId } from '@/types/eluntra';
@@ -31,6 +32,7 @@ function mapModuleToInterest(module?: WorkspaceModuleId): string {
 }
 
 export function LandingPage() {
+  const router = useRouter();
   const { theme, toggleTheme } = useTheme();
   const [selectedInterest, setSelectedInterest] = useState<string>('Eluntra Present');
   const [selectedContextNote, setSelectedContextNote] = useState<string | null>(null);
@@ -53,6 +55,10 @@ export function LandingPage() {
   }
 
   function handleLaunchTool(tool: SeoToolItem) {
+    if (tool.href) {
+      router.push(tool.href);
+      return;
+    }
     const interest = mapModuleToInterest(tool.targetModule);
     scrollToOnboarding(interest, `Selected tool: ${tool.label}`);
   }

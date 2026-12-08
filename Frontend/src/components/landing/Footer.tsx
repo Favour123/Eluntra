@@ -12,11 +12,11 @@ interface FooterProps {
 }
 
 const TOP_NAV_LINKS = [
-  { label: 'Popular Tools', href: '#tools' },
-  { label: 'Studios', href: '#modules' },
-  { label: 'How It Works', href: '#workflow' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Popular Tools', href: '/#tools' },
+  { label: 'Studios', href: '/#modules' },
+  { label: 'How It Works', href: '/#workflow' },
+  { label: 'Pricing', href: '/#pricing' },
+  { label: 'Contact', href: '/#contact' },
 ];
 
 const WORDMARK_LETTERS = 'Eluntra'.split('');
@@ -75,7 +75,7 @@ export function Footer({ onLaunchTool, onOpenWorkspace }: FooterProps) {
       {/* Row 1: Full-width Stackgate-inspired horizontal top nav + right kinetic CTA */}
       <div className="flex flex-col justify-between gap-4 border-b border-white/15 px-6 py-5 md:flex-row md:items-center md:px-10">
         <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
-          <a href="#top" className="mr-2 inline-flex items-center gap-2.5">
+          <a href="/" className="mr-2 inline-flex items-center gap-2.5">
             <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5">
               <img
                 src={ELUNTRA_LOGO_MARK}

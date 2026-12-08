@@ -25,6 +25,7 @@ export interface SeoToolItem {
   id: string;
   label: string;
   slug: string;
+  href?: string;
   shortDesc: string;
   category: 'PDF Tools' | 'Image Tools' | 'Video Tools' | 'Presentations & Design';
   targetModule: Exclude<WorkspaceModuleId, 'overview' | 'jobs' | 'ai'>;
@@ -45,6 +46,7 @@ export const SEO_TOOLS: SeoToolItem[] = [
     id: 'tool-merge-pdf',
     label: 'Merge PDF',
     slug: '#merge-pdf',
+    href: '/merge-pdf',
     shortDesc: 'Combine multiple PDF documents into one ordered file in seconds.',
     category: 'PDF Tools',
     targetModule: 'pdf',
@@ -55,6 +57,7 @@ export const SEO_TOOLS: SeoToolItem[] = [
     id: 'tool-compress-pdf',
     label: 'Compress PDF',
     slug: '#compress-pdf',
+    href: '/compress-pdf',
     shortDesc: 'Shrink large PDFs below email limits while keeping text sharp.',
     category: 'PDF Tools',
     targetModule: 'pdf',
@@ -65,6 +68,7 @@ export const SEO_TOOLS: SeoToolItem[] = [
     id: 'tool-image-to-pdf',
     label: 'Convert Image to PDF',
     slug: '#image-to-pdf',
+    href: '/image-to-pdf',
     shortDesc: 'Turn JPG, PNG, or WebP photos and scans into a single clean PDF.',
     category: 'PDF Tools',
     targetModule: 'pdf',
@@ -95,6 +99,7 @@ export const SEO_TOOLS: SeoToolItem[] = [
     id: 'tool-compress-image',
     label: 'Compress Image',
     slug: '#compress-image',
+    href: '/compress-image',
     shortDesc: 'Reduce JPG, PNG, and WebP file size without visible quality loss.',
     category: 'Image Tools',
     targetModule: 'image',
@@ -105,6 +110,7 @@ export const SEO_TOOLS: SeoToolItem[] = [
     id: 'tool-convert-image',
     label: 'Convert JPG / PNG / WebP',
     slug: '#convert-image',
+    href: '/convert-image',
     shortDesc: 'Switch images between WebP, PNG, and JPEG for faster web loading.',
     category: 'Image Tools',
     targetModule: 'image',
@@ -123,8 +129,9 @@ export const SEO_TOOLS: SeoToolItem[] = [
   // Video Tools
   {
     id: 'tool-reduce-video',
-    label: 'Reduce Video Size',
+    label: 'Compress Video',
     slug: '#reduce-video-size',
+    href: '/compress-video',
     shortDesc: 'Compress heavy MP4 recordings for easy sharing on email and Slack.',
     category: 'Video Tools',
     targetModule: 'video',
@@ -160,6 +167,17 @@ export const SEO_TOOLS: SeoToolItem[] = [
   },
 
   // Presentations & Design
+  {
+    id: 'tool-text-editor',
+    label: 'Text Editor (PDF / Word / PPT)',
+    slug: '#text-editor',
+    href: '/text-editor',
+    shortDesc: 'Paste or write text, style fonts & headings, and export to PDF, DOCX, or PPTX.',
+    category: 'Presentations & Design',
+    targetModule: 'present',
+    subAction: 'docx-to-pptx',
+    popular: true,
+  },
   {
     id: 'tool-word-pptx',
     label: 'Convert Word to PowerPoint',

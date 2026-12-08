@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ArrowUpRight, ChevronDown, Moon, Sun } from 'lucide-react';
 import { ELUNTRA_LOGO_MARK } from '../../data/eluntraData';
 import { SEO_TOOLS, SEO_TOOL_CATEGORIES, type SeoToolItem } from '../../data/seoTools';
@@ -15,13 +17,21 @@ interface NavbarProps {
   onLaunchTool: (tool: SeoToolItem) => void;
 }
 
+const QUICK_TOOL_LINKS = [
+  { href: '/compress-pdf', label: 'Compress PDF' },
+  { href: '/merge-pdf', label: 'Merge PDF' },
+  { href: '/compress-video', label: 'Compress Video' },
+  { href: '/text-editor', label: 'Text Editor' },
+] as const;
+
 const SECTION_LINKS = [
-  { id: 'modules', href: '#modules', label: 'Studios' },
-  { id: 'workflow', href: '#workflow', label: 'How It Works' },
-  { id: 'pricing', href: '#pricing', label: 'Pricing' },
+  { id: 'modules', href: '/#modules', label: 'Studios' },
+  { id: 'workflow', href: '/#workflow', label: 'How It Works' },
+  { id: 'pricing', href: '/#pricing', label: 'Pricing' },
 ] as const;
 
 export function Navbar({ theme, onToggleTheme, onOpenWorkspace, onLaunchTool }: NavbarProps) {
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [mobileToolsExpanded, setMobileToolsExpanded] = useState(true);
@@ -143,8 +153,8 @@ export function Navbar({ theme, onToggleTheme, onOpenWorkspace, onLaunchTool }: 
         </div>
 
         {/* Zone 1: Brand Wordmark with Spring Emblem Hover */}
-        <a
-          href="#top"
+        <Link
+          href="/"
           className="group relative z-10 flex min-w-0 items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full py-1 pr-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 sm:gap-2.5 sm:pr-2"
         >
           <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-0.5 shadow-xs ring-1 ring-slate-200/80 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-rotate-6 group-hover:scale-105 dark:ring-white/20 sm:h-9 sm:w-9">
@@ -158,32 +168,57 @@ export function Navbar({ theme, onToggleTheme, onOpenWorkspace, onLaunchTool }: 
           <span className="font-display text-[13px] font-bold tracking-[0.08em] text-[#0A2239] transition-colors group-hover:text-[#088395] dark:text-white dark:group-hover:text-cyan-300 sm:text-lg sm:tracking-[0.15em]">
             ELUNTRA
           </span>
-        </a>
+        </Link>
 
-        {/* Zone 2: Kinetic Navigation Links + Glassmorphic Tools Dropdown */}
+        {/* Zone 2: Direct Tool Links + Categorized All Tools Mega-Menu */}
         <nav
           aria-label="Primary"
-          className="relative z-10 hidden items-center gap-1.5 text-sm font-medium text-slate-600 lg:flex dark:text-slate-300"
+          className="relative z-10 hidden items-center gap-1 text-sm font-medium text-slate-600 lg:flex dark:text-slate-300"
         >
+          {QUICK_TOOL_LINKS.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`kinetic-roll rounded-full px-3 py-1.5 whitespace-nowrap shrink-0 transition-all duration-200 ${
+                  isActive
+                    ? 'bg-[#088395]/12 text-[#088395] font-semibold dark:bg-cyan-400/15 dark:text-cyan-300'
+                    : 'text-slate-600 hover:bg-slate-900/5 hover:text-[#0A2239] dark:text-slate-300 dark:hover:bg-white/8 dark:hover:text-white'
+                }`}
+              >
+                <span className="relative inline-block h-[1.35em] overflow-hidden align-top">
+                  <span className="kinetic-roll-inner">{item.label}</span>
+                  <span
+                    aria-hidden="true"
+                    className="kinetic-roll-inner text-[#088395] dark:text-cyan-300"
+                  >
+                    {item.label}
+                  </span>
+                </span>
+              </Link>
+            );
+          })}
+
           <div ref={dropdownRef} className="relative">
             <button
               type="button"
               aria-expanded={toolsOpen}
               aria-haspopup="true"
               onClick={() => setToolsOpen((prev) => !prev)}
-              className={`kinetic-roll inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
+              className={`kinetic-roll inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
                 toolsOpen || activeSection === 'tools'
                   ? 'bg-[#0A2239]/8 text-[#0A2239] dark:bg-white/12 dark:text-white'
                   : 'text-slate-600 hover:bg-slate-900/5 hover:text-[#0A2239] dark:text-slate-300 dark:hover:bg-white/8 dark:hover:text-white'
               }`}
             >
               <span className="relative inline-block h-[1.35em] overflow-hidden align-top">
-                <span className="kinetic-roll-inner">Tools</span>
+                <span className="kinetic-roll-inner">All Tools</span>
                 <span
                   aria-hidden="true"
                   className="kinetic-roll-inner text-[#088395] dark:text-cyan-300"
                 >
-                  Tools
+                  All Tools
                 </span>
               </span>
               <ChevronDown
@@ -198,93 +233,83 @@ export function Navbar({ theme, onToggleTheme, onOpenWorkspace, onLaunchTool }: 
               <div
                 role="region"
                 aria-label="All file and media tools"
-                className="glass-prism animate-dropdown-in absolute top-full left-1/2 z-50 mt-4 w-[740px] max-w-[92vw] -translate-x-1/2 rounded-3xl border border-slate-200/90 p-6 shadow-2xl dark:border-white/15"
+                className="glass-prism animate-dropdown-in absolute top-full left-1/2 z-50 mt-4 w-[780px] max-w-[92vw] -translate-x-1/2 rounded-3xl border border-slate-200/90 p-6 shadow-2xl dark:border-white/15"
               >
                 <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
                   {SEO_TOOL_CATEGORIES.map((category) => (
                     <div key={category}>
-                      <p className="text-xs font-semibold tracking-wide text-[#088395] dark:text-cyan-400">
+                      <p className="text-[11px] font-bold tracking-[0.12em] text-[#088395] uppercase dark:text-cyan-400">
                         {category}
                       </p>
                       <ul className="mt-3 space-y-2">
-                        {SEO_TOOLS.filter((t) => t.category === category).map((tool) => (
-                          <li key={tool.id}>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setToolsOpen(false);
-                                onLaunchTool(tool);
-                              }}
-                              className="group/tool flex w-full items-center justify-between gap-1 text-left text-xs font-medium text-slate-700 transition-colors hover:text-[#088395] dark:text-slate-200 dark:hover:text-cyan-300 cursor-pointer"
-                            >
-                              <span>{tool.label}</span>
-                              <ArrowUpRight
-                                className="h-3 w-3 shrink-0 -translate-x-1 opacity-0 transition-all duration-150 group-hover/tool:translate-x-0 group-hover/tool:opacity-100"
-                                aria-hidden="true"
-                              />
-                            </button>
-                          </li>
-                        ))}
+                        {SEO_TOOLS.filter((t) => t.category === category).map((tool) => {
+                          const isCurrent = tool.href && pathname === tool.href;
+                          return (
+                            <li key={tool.id}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setToolsOpen(false);
+                                  onLaunchTool(tool);
+                                }}
+                                className={`group/tool flex w-full items-center justify-between gap-1 text-left text-xs font-medium transition-colors cursor-pointer ${
+                                  isCurrent
+                                    ? 'font-semibold text-[#088395] dark:text-cyan-300'
+                                    : 'text-slate-700 hover:text-[#088395] dark:text-slate-200 dark:hover:text-cyan-300'
+                                }`}
+                              >
+                                <span className="flex items-center gap-1.5">
+                                  <span>{tool.label}</span>
+                                  {tool.href && (
+                                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" title="Live playground" />
+                                  )}
+                                </span>
+                                <ArrowUpRight
+                                  className="h-3 w-3 shrink-0 -translate-x-1 opacity-0 transition-all duration-150 group-hover/tool:translate-x-0 group-hover/tool:opacity-100"
+                                  aria-hidden="true"
+                                />
+                              </button>
+                            </li>
+                          );
+                        })}
                       </ul>
                     </div>
                   ))}
                 </div>
                 <div className="mt-5 flex items-center justify-between border-t border-slate-200/70 pt-4 text-xs dark:border-white/10">
                   <span className="text-slate-500 dark:text-slate-400">
-                    Fast browser &amp; workspace tools — no account needed to try.
+                    Green dot = live instant browser playground · no sign-up required.
                   </span>
-                  <a
-                    href="#tools"
+                  <Link
+                    href="/#tools"
                     onClick={() => setToolsOpen(false)}
                     className="font-semibold text-[#0A2239] hover:text-[#088395] dark:text-white dark:hover:text-cyan-300"
                   >
-                    Browse all 16 tools →
-                  </a>
+                    Browse all tools →
+                  </Link>
                 </div>
               </div>
             )}
           </div>
 
-          {SECTION_LINKS.map((item) => {
-            const isActive = activeSection === item.id;
-            return (
-              <a
-                key={item.id}
-                href={item.href}
-                className={`kinetic-roll rounded-full px-3.5 py-1.5 whitespace-nowrap shrink-0 transition-all duration-200 ${
-                  isActive
-                    ? 'bg-[#0A2239]/8 text-[#0A2239] dark:bg-white/12 dark:text-white'
-                    : 'text-slate-600 hover:bg-slate-900/5 hover:text-[#0A2239] dark:text-slate-300 dark:hover:bg-white/8 dark:hover:text-white'
-                }`}
-              >
-                <span className="relative inline-block h-[1.35em] overflow-hidden align-top">
-                  <span className="kinetic-roll-inner">{item.label}</span>
-                  <span
-                    aria-hidden="true"
-                    className="kinetic-roll-inner text-[#088395] dark:text-cyan-300"
-                  >
-                    {item.label}
-                  </span>
-                </span>
-              </a>
-            );
-          })}
-
-          <button
-            type="button"
-            onClick={() => onOpenWorkspace('overview')}
-            className="kinetic-roll rounded-full px-3.5 py-1.5 whitespace-nowrap shrink-0 text-slate-600 transition-all duration-200 hover:bg-slate-900/5 hover:text-[#0A2239] dark:text-slate-300 dark:hover:bg-white/8 dark:hover:text-white cursor-pointer"
+          <Link
+            href="/#pricing"
+            className={`kinetic-roll rounded-full px-3 py-1.5 whitespace-nowrap shrink-0 transition-all duration-200 ${
+              activeSection === 'pricing'
+                ? 'bg-[#0A2239]/8 text-[#0A2239] dark:bg-white/12 dark:text-white'
+                : 'text-slate-600 hover:bg-slate-900/5 hover:text-[#0A2239] dark:text-slate-300 dark:hover:bg-white/8 dark:hover:text-white'
+            }`}
           >
             <span className="relative inline-block h-[1.35em] overflow-hidden align-top">
-              <span className="kinetic-roll-inner">Workspace</span>
+              <span className="kinetic-roll-inner">Pricing</span>
               <span
                 aria-hidden="true"
                 className="kinetic-roll-inner text-[#088395] dark:text-cyan-300"
               >
-                Workspace
+                Pricing
               </span>
             </span>
-          </button>
+          </Link>
         </nav>
 
         {/* Zone 3: Animated Theme Toggle + Alive Eye-Tracking Pill CTA + Morphing Hamburger */}
