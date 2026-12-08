@@ -2,14 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowDown,
   ArrowRight,
-  ArrowUp,
   CheckCircle2,
   Cloud,
   Download,
   FileText,
   Film,
+  GripVertical,
   HardDrive,
   Image as ImageIcon,
   Loader2,
@@ -39,11 +38,15 @@ import {
   mergePdfFiles,
   type ImageToPdfOptions,
 } from '@/lib/processors/pdfProcessors';
+import { renderPdfFirstPageThumbnail } from '@/lib/processors/pdfThumbnail';
 
 interface QueuedFile {
   id: string;
   file: File;
   previewUrl?: string;
+  isObjectUrl?: boolean;
+  pageCount?: number;
+  previewLoading?: boolean;
 }
 
 interface FilePlaygroundProps {
@@ -56,6 +59,8 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
 
   const [files, setFiles] = useState<QueuedFile[]>([]);
   const [dragging, setDragging] = useState(false);
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
   // Tool settings
   const [compressionLevel, setCompressionLevel] = useState<CompressionLevel>('recommended');
@@ -83,7 +88,7 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
   useEffect(() => {
     return () => {
       files.forEach((item) => {
-        if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+        if (item.previewUrl && item.isObjectUrl) URL.revokeObjectURL(item.previewUrl);
       });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -96,44 +101,73 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
     setError(null);
     setResults([]);
 
-    const nextItems: QueuedFile[] = arr.map((file) => ({
-      id: `${file.name}-${file.size}-${crypto.randomUUID()}`,
-      file,
-      previewUrl:
-        file.type.startsWith('image/') || file.type.startsWith('video/')
-          ? URL.createObjectURL(file)
-          : undefined,
-    }));
+    const nextItems: QueuedFile[] = arr.map((file) => {
+      const isMedia = file.type.startsWith('image/') || file.type.startsWith('video/');
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      return {
+        id: `${file.name}-${file.size}-${crypto.randomUUID()}`,
+        file,
+        previewUrl: isMedia ? URL.createObjectURL(file) : undefined,
+        isObjectUrl: isMedia,
+        previewLoading: isPdf,
+      };
+    });
 
     setFiles((prev) => {
       if (!config.multiple) {
         prev.forEach((p) => {
-          if (p.previewUrl) URL.revokeObjectURL(p.previewUrl);
+          if (p.previewUrl && p.isObjectUrl) URL.revokeObjectURL(p.previewUrl);
         });
         return nextItems.slice(0, 1);
       }
       return [...prev, ...nextItems];
+    });
+
+    // Asynchronously render Page 1 thumbnail for any uploaded PDFs
+    const itemsToRender = config.multiple ? nextItems : nextItems.slice(0, 1);
+    itemsToRender.forEach((item) => {
+      if (!item.previewLoading) return;
+      renderPdfFirstPageThumbnail(item.file)
+        .then(({ dataUrl, pageCount }) => {
+          setFiles((prev) =>
+            prev.map((f) =>
+              f.id === item.id
+                ? { ...f, previewUrl: dataUrl, pageCount, previewLoading: false }
+                : f
+            )
+          );
+        })
+        .catch(() => {
+          setFiles((prev) =>
+            prev.map((f) => (f.id === item.id ? { ...f, previewLoading: false } : f))
+          );
+        });
     });
   }
 
   function removeFile(id: string) {
     setFiles((prev) => {
       const target = prev.find((f) => f.id === id);
-      if (target?.previewUrl) URL.revokeObjectURL(target.previewUrl);
+      if (target?.previewUrl && target.isObjectUrl) URL.revokeObjectURL(target.previewUrl);
       return prev.filter((f) => f.id !== id);
     });
     setResults([]);
   }
 
-  function moveFile(index: number, direction: -1 | 1) {
+  function reorderFile(fromIndex: number, toIndex: number) {
+    if (fromIndex === toIndex) return;
     setFiles((prev) => {
+      if (fromIndex < 0 || fromIndex >= prev.length || toIndex < 0 || toIndex >= prev.length) {
+        return prev;
+      }
       const next = [...prev];
-      const swapIdx = index + direction;
-      if (swapIdx < 0 || swapIdx >= next.length) return prev;
-      [next[index], next[swapIdx]] = [next[swapIdx], next[index]];
+      const [moved] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, moved);
       return next;
     });
   }
+
+  const canReorder = config.multiple && files.length > 1;
 
   function resetAll() {
     files.forEach((f) => {
@@ -332,13 +366,20 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
           <div
             onDragOver={(e) => {
               e.preventDefault();
-              setDragging(true);
+              if (draggedIndex === null) setDragging(true);
             }}
             onDragLeave={() => setDragging(false)}
             onDrop={(e) => {
               e.preventDefault();
               setDragging(false);
-              if (e.dataTransfer.files) addFiles(e.dataTransfer.files);
+              if (draggedIndex !== null) {
+                setDraggedIndex(null);
+                setDragOverIndex(null);
+                return;
+              }
+              if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                addFiles(e.dataTransfer.files);
+              }
             }}
             className={`eluntra-dot-grid relative flex flex-1 flex-col items-center justify-center p-6 sm:p-10 ${
               dragging ? 'ring-2 ring-inset ring-[#088395]' : ''
@@ -442,35 +483,61 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
                   const isImage = item.file.type.startsWith('image/');
                   const isVideo = item.file.type.startsWith('video/');
 
+                  const isDragged = draggedIndex === idx;
+                  const isDropTarget = dragOverIndex === idx && draggedIndex !== null && draggedIndex !== idx;
+
                   return (
                     <div
                       key={item.id}
-                      className="group relative flex w-56 flex-col items-center rounded-2xl border border-slate-200/90 bg-white p-4 shadow-md transition-all hover:-translate-y-1 hover:shadow-xl dark:border-white/15 dark:bg-[#0C1829]"
+                      draggable={canReorder}
+                      onDragStart={(e) => {
+                        if (!canReorder) return;
+                        e.stopPropagation();
+                        setDraggedIndex(idx);
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', String(idx));
+                      }}
+                      onDragOver={(e) => {
+                        if (draggedIndex === null) return;
+                        e.preventDefault();
+                        e.stopPropagation();
+                        e.dataTransfer.dropEffect = 'move';
+                        if (dragOverIndex !== idx) setDragOverIndex(idx);
+                      }}
+                      onDragLeave={() => {
+                        if (dragOverIndex === idx) setDragOverIndex(null);
+                      }}
+                      onDrop={(e) => {
+                        if (draggedIndex === null) return;
+                        e.preventDefault();
+                        e.stopPropagation();
+                        reorderFile(draggedIndex, idx);
+                        setDraggedIndex(null);
+                        setDragOverIndex(null);
+                      }}
+                      onDragEnd={() => {
+                        setDraggedIndex(null);
+                        setDragOverIndex(null);
+                      }}
+                      className={`group relative flex w-56 flex-col items-center rounded-2xl border bg-white p-4 shadow-md transition-all dark:bg-[#0C1829] ${
+                        canReorder ? 'cursor-grab active:cursor-grabbing' : ''
+                      } ${
+                        isDragged
+                          ? 'scale-95 border-[#088395] opacity-45 dark:border-cyan-400'
+                          : isDropTarget
+                            ? 'scale-[1.03] border-[#088395] ring-2 ring-[#088395]/40 shadow-xl dark:border-cyan-400 dark:ring-cyan-400/40'
+                            : 'border-slate-200/90 hover:-translate-y-1 hover:shadow-xl dark:border-white/15'
+                      }`}
                     >
-                      {/* Remove & Reorder actions */}
+                      {/* Position & Drag Handle badge */}
+                      {canReorder && (
+                        <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1 rounded-full bg-[#0A2239]/85 px-2 py-0.5 text-[11px] font-bold text-white shadow-xs dark:bg-cyan-400 dark:text-[#050C16]">
+                          <GripVertical className="h-3 w-3 opacity-80" aria-hidden="true" />
+                          <span>{idx + 1}</span>
+                        </div>
+                      )}
+                      {/* Remove action */}
                       <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
-                        {config.multiple && files.length > 1 && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => moveFile(idx, -1)}
-                              disabled={idx === 0}
-                              aria-label="Move earlier"
-                              className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900/75 text-white disabled:opacity-30 cursor-pointer"
-                            >
-                              <ArrowUp className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => moveFile(idx, 1)}
-                              disabled={idx === files.length - 1}
-                              aria-label="Move later"
-                              className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900/75 text-white disabled:opacity-30 cursor-pointer"
-                            >
-                              <ArrowDown className="h-3.5 w-3.5" />
-                            </button>
-                          </>
-                        )}
                         <button
                           type="button"
                           onClick={() => removeFile(item.id)}
@@ -482,7 +549,7 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
                       </div>
 
                       {/* Thumbnail */}
-                      <div className="flex h-52 w-full items-center justify-center overflow-hidden rounded-xl border border-slate-100 bg-slate-50 dark:border-white/10 dark:bg-[#07111F]">
+                      <div className="flex h-52 w-full items-center justify-center overflow-hidden rounded-xl border border-slate-100 bg-slate-50 p-2 dark:border-white/10 dark:bg-[#07111F]">
                         {isImage && item.previewUrl ? (
                           <img
                             src={item.previewUrl}
@@ -496,8 +563,20 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
                             muted
                             className="h-full w-full object-contain"
                           />
+                        ) : item.previewUrl ? (
+                          /* Real rendered Page 1 preview of the uploaded PDF */
+                          <img
+                            src={item.previewUrl}
+                            alt={`First page preview of ${item.file.name}`}
+                            className="h-full max-w-full rounded-md bg-white object-contain shadow-sm ring-1 ring-slate-200/80"
+                          />
+                        ) : item.previewLoading ? (
+                          <div className="flex h-44 w-32 flex-col items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white/80 p-3 text-slate-400 dark:border-slate-700 dark:bg-slate-900">
+                            <Loader2 className="h-5 w-5 animate-spin text-[#088395] dark:text-cyan-400" />
+                            <span className="text-[10px] font-medium">Rendering page 1…</span>
+                          </div>
                         ) : (
-                          /* Clean paper document preview card matching reference screenshot */
+                          /* Fallback card if PDF could not be previewed */
                           <div className="flex h-44 w-32 flex-col justify-between rounded-lg border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-700 dark:bg-slate-900">
                             <div className="flex items-center justify-between">
                               <FileText className="h-5 w-5 text-[#088395] dark:text-cyan-400" />
@@ -505,15 +584,7 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
                                 PDF
                               </span>
                             </div>
-                            <div className="space-y-1.5">
-                              <div className="h-1.5 w-full rounded bg-slate-200 dark:bg-slate-700" />
-                              <div className="h-1.5 w-5/6 rounded bg-slate-200 dark:bg-slate-700" />
-                              <div className="h-1.5 w-4/6 rounded bg-slate-200 dark:bg-slate-700" />
-                              <div className="h-1.5 w-full rounded bg-slate-100 dark:bg-slate-800" />
-                              <div className="h-1.5 w-3/4 rounded bg-slate-100 dark:bg-slate-800" />
-                            </div>
-                            <div className="flex items-center justify-between text-[9px] font-medium text-slate-400">
-                              <span>#{idx + 1}</span>
+                            <div className="flex items-center justify-end text-[9px] font-medium text-slate-400">
                               <span>{formatBytes(item.file.size)}</span>
                             </div>
                           </div>
@@ -534,7 +605,12 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
                         ) : (
                           <FileText className="h-3 w-3" />
                         )}
-                        <span>{formatBytes(item.file.size)}</span>
+                        <span>
+                          {item.pageCount
+                            ? `${item.pageCount} ${item.pageCount === 1 ? 'page' : 'pages'} · `
+                            : ''}
+                          {formatBytes(item.file.size)}
+                        </span>
                       </p>
                     </div>
                   );
@@ -601,20 +677,68 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
               {slug === 'merge-pdf' && (
                 <div className="mt-5 space-y-3">
                   <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                    Files will be combined from top to bottom. Use the arrow buttons on each card to reorder pages.
+                    Drag any PDF card or item below to place it 1st, 2nd, 3rd, and so on.
                   </p>
                   <ol className="space-y-2">
-                    {files.map((item, i) => (
-                      <li
-                        key={item.id}
-                        className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/80 bg-slate-50 px-3 py-2 text-xs dark:border-white/10 dark:bg-white/5"
-                      >
-                        <span className="truncate font-medium text-[#0A2239] dark:text-slate-200">
-                          {i + 1}. {item.file.name}
-                        </span>
-                        <span className="shrink-0 text-slate-400">{formatBytes(item.file.size)}</span>
-                      </li>
-                    ))}
+                    {files.map((item, i) => {
+                      const isRowDragged = draggedIndex === i;
+                      const isRowTarget =
+                        dragOverIndex === i && draggedIndex !== null && draggedIndex !== i;
+
+                      return (
+                        <li
+                          key={item.id}
+                          draggable={canReorder}
+                          onDragStart={(e) => {
+                            if (!canReorder) return;
+                            setDraggedIndex(i);
+                            e.dataTransfer.effectAllowed = 'move';
+                            e.dataTransfer.setData('text/plain', String(i));
+                          }}
+                          onDragOver={(e) => {
+                            if (draggedIndex === null) return;
+                            e.preventDefault();
+                            e.dataTransfer.dropEffect = 'move';
+                            if (dragOverIndex !== i) setDragOverIndex(i);
+                          }}
+                          onDrop={(e) => {
+                            if (draggedIndex === null) return;
+                            e.preventDefault();
+                            reorderFile(draggedIndex, i);
+                            setDraggedIndex(null);
+                            setDragOverIndex(null);
+                          }}
+                          onDragEnd={() => {
+                            setDraggedIndex(null);
+                            setDragOverIndex(null);
+                          }}
+                          className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs transition-all ${
+                            canReorder ? 'cursor-grab active:cursor-grabbing' : ''
+                          } ${
+                            isRowDragged
+                              ? 'border-[#088395] bg-[#088395]/10 opacity-50 dark:border-cyan-400'
+                              : isRowTarget
+                                ? 'border-[#088395] bg-[#088395]/12 ring-1 ring-[#088395]/40 dark:border-cyan-400 dark:bg-cyan-400/15'
+                                : 'border-slate-200/80 bg-slate-50 hover:border-slate-300 dark:border-white/10 dark:bg-white/5 dark:hover:border-white/25'
+                          }`}
+                        >
+                          <span className="flex min-w-0 items-center gap-2 font-medium text-[#0A2239] dark:text-slate-200">
+                            {canReorder && (
+                              <GripVertical
+                                className="h-3.5 w-3.5 shrink-0 text-slate-400"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span className="truncate">
+                              {i + 1}. {item.file.name}
+                            </span>
+                          </span>
+                          <span className="shrink-0 text-slate-400">
+                            {formatBytes(item.file.size)}
+                          </span>
+                        </li>
+                      );
+                    })}
                   </ol>
                 </div>
               )}
