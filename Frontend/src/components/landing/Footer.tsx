@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { ELUNTRA_LOGO_MARK } from '../../data/eluntraData';
 import { SEO_TOOLS, SEO_TOOL_CATEGORIES, type SeoToolItem } from '../../data/seoTools';
@@ -222,7 +223,16 @@ export function Footer({ onLaunchTool, onOpenWorkspace }: FooterProps) {
       {/* Row 4: Crisp Stackgate-inspired bottom copyright & attribution bar */}
       <div className="flex flex-col items-center justify-between gap-3 bg-[#02050A] px-4 py-6 text-center font-mono text-[10px] tracking-[0.14em] text-white/55 uppercase sm:px-6 sm:text-[11px] sm:tracking-[0.18em] md:flex-row md:px-10 md:text-left">
         <span>© ELUNTRA | {new Date().getFullYear()}</span>
-        <span>PDF · IMAGE · VIDEO · PRESENTATIONS</span>
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+          <Link href="/privacy" className="transition-colors hover:text-cyan-300">
+            Privacy Policy
+          </Link>
+          <Link href="/terms" className="transition-colors hover:text-cyan-300">
+            Terms of Service
+          </Link>
+          <span className="hidden sm:inline text-white/25">|</span>
+          <span>PDF · IMAGE · VIDEO · PRESENTATIONS</span>
+        </div>
       </div>
     </footer>
   );

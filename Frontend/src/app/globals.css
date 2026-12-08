@@ -39,6 +39,65 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Sleek custom scrollbar matching Eluntra light & dark themes */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-track {
+  background: #f3f8fa;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(10, 34, 57, 0.26);
+  border-radius: 9999px;
+  transition: background-color 180ms ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #088395;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: #0ea5b7;
+}
+
+html.dark ::-webkit-scrollbar-track,
+html.dark::-webkit-scrollbar-track {
+  background: #050c16;
+}
+
+html.dark ::-webkit-scrollbar-thumb,
+html.dark::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.28);
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover,
+html.dark::-webkit-scrollbar-thumb:hover {
+  background-color: #0ea5b7;
+}
+
+html.dark ::-webkit-scrollbar-thumb:active,
+html.dark::-webkit-scrollbar-thumb:active {
+  background-color: #22d3ee;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(10, 34, 57, 0.3) #f3f8fa;
+  }
+
+  html.dark {
+    scrollbar-color: rgba(148, 163, 184, 0.32) #050c16;
+  }
+}
+
 /* Subtle SupportIQ-inspired dot-grid canvas texture */
 .eluntra-dot-grid {
   background-image: radial-gradient(rgba(10, 34, 57, 0.08) 1px, transparent 1px);
