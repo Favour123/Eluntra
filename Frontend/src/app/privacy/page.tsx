@@ -100,10 +100,10 @@ export default function PrivacyPolicyPage() {
               You may request access to, correction of, or deletion of any contact information you
               have submitted to us at any time by reaching out via our{' '}
               <Link
-                href="/#contact"
+                href="/contact"
                 className="font-semibold text-[#088395] underline underline-offset-4 hover:text-[#0A2239] dark:text-cyan-400 dark:hover:text-white"
               >
-                Contact section
+                Contact page
               </Link>
               .
             </p>

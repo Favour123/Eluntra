@@ -95,10 +95,10 @@ export default function TermsOfServicePage() {
               We may revise these Terms periodically by updating the date above. Questions about
               these Terms can be sent through our{' '}
               <Link
-                href="/#contact"
+                href="/contact"
                 className="font-semibold text-[#088395] underline underline-offset-4 hover:text-[#0A2239] dark:text-cyan-400 dark:hover:text-white"
               >
-                Contact section
+                Contact page
               </Link>
               .
             </p>

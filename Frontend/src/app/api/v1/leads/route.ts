@@ -10,11 +10,16 @@ export async function POST(request: Request) {
 
     const fullName = typeof body.fullName === 'string' ? body.fullName : '';
     const email = typeof body.email === 'string' ? body.email : '';
-    const organisation = typeof body.organisation === 'string' ? body.organisation : '';
+    const subject = typeof body.subject === 'string' ? body.subject : '';
+    const message = typeof body.message === 'string' ? body.message : '';
+    const organisation =
+      typeof body.organisation === 'string' && body.organisation.trim()
+        ? body.organisation
+        : subject;
     const moduleInterest =
       typeof body.moduleInterest === 'string' && body.moduleInterest.trim()
         ? body.moduleInterest.trim()
-        : 'Eluntra Present';
+        : 'General Inquiry';
     const teamSize =
       typeof body.teamSize === 'string' && body.teamSize.trim()
         ? body.teamSize.trim()
@@ -31,7 +36,7 @@ export async function POST(request: Request) {
     if (!validation.valid) {
       return NextResponse.json(
         {
-          error: 'Full name, valid work email, and organisation are required.',
+          error: 'Name, valid email, and subject are required.',
           errors: validation.errors,
         },
         { status: 400 }
@@ -40,9 +45,11 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       {
-        id: `req_${Date.now().toString(36)}`,
+        id: `msg_${Date.now().toString(36)}`,
         status: 'received',
         organisation: organisation.trim(),
+        subject: subject.trim(),
+        hasMessage: message.trim().length > 0,
         moduleInterest,
         teamSize,
       },

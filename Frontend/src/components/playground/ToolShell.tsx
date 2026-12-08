@@ -22,7 +22,7 @@ export function ToolShell({ children }: ToolShellProps) {
       router.push(tool.href);
       return;
     }
-    router.push('/#contact');
+    router.push('/contact');
   }
 
   function handleOpenWorkspace(module?: WorkspaceModuleId) {

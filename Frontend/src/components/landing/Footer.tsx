@@ -17,7 +17,7 @@ const TOP_NAV_LINKS = [
   { label: 'Studios', href: '/#modules' },
   { label: 'How It Works', href: '/#workflow' },
   { label: 'Pricing', href: '/#pricing' },
-  { label: 'Contact', href: '/#contact' },
+  { label: 'Contact', href: '/contact' },
 ];
 
 const WORDMARK_LETTERS = 'Eluntra'.split('');
