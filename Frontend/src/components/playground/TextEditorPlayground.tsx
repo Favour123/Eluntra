@@ -20,6 +20,7 @@ import {
   RotateCcw,
   Type,
   Underline,
+  X,
 } from 'lucide-react';
 import { downloadBlob } from '@/lib/processors/mediaProcessors';
 import {
@@ -64,6 +65,14 @@ export function TextEditorPlayground() {
       syncCounts();
     }
   }, []);
+
+  useEffect(() => {
+    if (!lastExport) return;
+    const timer = window.setTimeout(() => {
+      setLastExport(null);
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [lastExport]);
 
   function syncCounts() {
     const text = editorRef.current?.innerText ?? '';
@@ -413,13 +422,6 @@ export function TextEditorPlayground() {
               {error}
             </div>
           )}
-
-          {lastExport && (
-            <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-              <span className="truncate">{lastExport}</span>
-            </div>
-          )}
         </div>
 
         <div className="border-t border-slate-200/80 bg-slate-50/70 p-5 text-xs leading-relaxed text-slate-500 dark:border-white/10 dark:bg-[#060E1A] dark:text-slate-400">
@@ -428,6 +430,26 @@ export function TextEditorPlayground() {
           headings to split your document into separate slides automatically when exporting to PowerPoint.
         </div>
       </aside>
+
+      {/* Auto-dismissing Download Toast (5 seconds) */}
+      {lastExport && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="animate-dropdown-in fixed right-5 bottom-6 z-50 flex max-w-sm items-center gap-3 rounded-2xl border border-emerald-500/35 bg-white/95 px-4 py-3 text-xs font-medium text-emerald-800 shadow-2xl backdrop-blur-md sm:right-8 sm:bottom-8 dark:border-emerald-400/30 dark:bg-[#061F1E]/95 dark:text-emerald-300"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500 dark:text-emerald-400" />
+          <span className="truncate">{lastExport}</span>
+          <button
+            type="button"
+            onClick={() => setLastExport(null)}
+            aria-label="Dismiss notification"
+            className="ml-1 shrink-0 rounded-md p-0.5 text-emerald-600/70 transition-colors hover:text-emerald-900 dark:text-emerald-300/70 dark:hover:text-white cursor-pointer"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
     </section>
   );
 }
