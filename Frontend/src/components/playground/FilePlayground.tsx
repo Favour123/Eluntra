@@ -265,7 +265,7 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
         <section className="eluntra-dot-grid flex flex-1 flex-col items-center justify-center px-4 py-14 sm:px-6 sm:py-20">
           <div className="mx-auto w-full max-w-2xl text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#088395]/25 bg-[#088395]/8 px-3 py-1 text-xs font-semibold text-[#088395] dark:border-cyan-400/25 dark:bg-cyan-400/10 dark:text-cyan-300">
-              {config.category} · Free Browser Playground
+              {config.category}
             </span>
             <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#0A2239] sm:text-5xl dark:text-white">
               {config.title}
@@ -320,7 +320,7 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
               </div>
 
               <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
-                or drag &amp; drop {config.acceptLabel.toLowerCase()} here · processed privately in your browser
+                or drag &amp; drop {config.acceptLabel.toLowerCase()} here
               </p>
             </div>
           </div>

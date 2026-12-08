@@ -15,6 +15,11 @@ export const metadata: Metadata = {
   title: 'Eluntra — Convert Image to PDF, Merge PDF, Reduce Video Size & Slides',
   description:
     'Free online tools to convert image to PDF, merge and compress PDFs, reduce video size, convert Word to PowerPoint, and design branded visuals in one workspace.',
+  icons: {
+    icon: [{ url: '/favicon-christmas.png', type: 'image/png' }],
+    shortcut: '/favicon.png',
+    apple: '/favicon.png',
+  },
   openGraph: {
     title: 'Eluntra — Convert Image to PDF, Merge PDF, Reduce Video Size & Slides',
     description:
