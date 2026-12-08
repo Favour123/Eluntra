@@ -1,29 +1,84 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { ELUNTRA_LOGO_MARK } from '../../data/eluntraData';
-import { classifyEluntraCommand } from '../../lib/eluntraLogic';
 import type { WorkspaceModuleId } from '../../types/eluntra';
-import { ChromaticButton } from '../reactdrops/ChromaticButton';
 import { DepthFieldCard } from '../reactdrops/DepthFieldCard';
-import { LiquidGlassOrb } from '../reactdrops/LiquidGlassOrb';
+import { TacticalGlobe3D, type TacticalGlobeMarker } from '../ui/TacticalGlobe3D';
 import { ScrollReveal } from './ScrollReveal';
 
 interface ModulesBentoProps {
   onOpenWorkspace: (module?: WorkspaceModuleId, initialPrompt?: string) => void;
 }
 
-const ROUTER_COMMANDS = [
-  'Convert this Word report into 15 slides using our company template',
-  'Merge 3 PDFs and compress the final file below 2 MB',
-  'Create a branded presentation cover in navy and ocean teal',
-  'Reduce this product video size and turn a clip into a GIF',
-];
+interface PresenceResponse {
+  activeCount: number;
+  countryCount: number;
+  visitors: Array<{
+    id: string;
+    city: string;
+    country: string;
+    countryIso3: string;
+    lat: number;
+    lng: number;
+    isCurrentUser?: boolean;
+  }>;
+  countryStats: Record<string, { code: string; count: number; percentage: number }>;
+  you: {
+    city: string;
+    country: string;
+  } | null;
+}
 
 export function ModulesBento({ onOpenWorkspace }: ModulesBentoProps) {
-  const [selectedCmd, setSelectedCmd] = useState(ROUTER_COMMANDS[0]);
-  const plan = classifyEluntraCommand(selectedCmd);
+  const [presence, setPresence] = useState<PresenceResponse | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const storageKey = 'eluntra_presence_session_id';
+    let sessionId = window.sessionStorage.getItem(storageKey);
+    if (!sessionId) {
+      sessionId = crypto.randomUUID();
+      window.sessionStorage.setItem(storageKey, sessionId);
+    }
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+    async function sendHeartbeat() {
+      try {
+        const res = await fetch('/api/v1/presence', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessionId, timezone }),
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as PresenceResponse;
+        if (active) setPresence(data);
+      } catch {
+        // Ignore transient network errors
+      }
+    }
+
+    sendHeartbeat();
+    const interval = window.setInterval(sendHeartbeat, 30_000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, []);
+
+  const countryStats = presence?.countryStats ?? {};
+
+  const globeMarkers: TacticalGlobeMarker[] = (presence?.visitors ?? []).map((v) => {
+    const pct = countryStats[v.countryIso3]?.percentage ?? 0;
+    return {
+      label: v.isCurrentUser ? `${v.city} (You)` : v.city,
+      description: `${v.country} • ${pct}% of active users`,
+      latitude: v.lat,
+      longitude: v.lng,
+      color: v.isCurrentUser ? '#34D399' : '#22D3EE',
+    };
+  });
 
   return (
     <section
@@ -299,79 +354,11 @@ export function ModulesBento({ onOpenWorkspace }: ModulesBentoProps) {
             </DepthFieldCard>
           </ScrollReveal>
 
-          {/* Card 5: Eluntra AI Assistant (Frosted Dark Glass Band with ReactDrops LiquidGlassOrb) */}
+          {/* Card 5: Live Worldwide Usage — TacticalGlobe3D */}
           <ScrollReveal className="lg:col-span-12" delay={80}>
-            <article className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#0A2239] via-[#081A2E] to-[#05101E] p-7 text-white shadow-xl lg:p-9">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-24 -bottom-24 h-72 w-72 rounded-full bg-cyan-400/15 blur-3xl"
-            />
-            <div className="relative z-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-5">
-                <div className="flex items-center gap-5">
-                  <LiquidGlassOrb
-                    activeLabel={plan.targetModule.toUpperCase()}
-                    isAiMode={plan.requiresAi}
-                  />
-                  <div>
-                    <p className="text-xs font-medium tracking-wide text-cyan-300">
-                      Eluntra AI Assistant
-                    </p>
-                    <h3 className="mt-1 font-display text-2xl font-bold tracking-wide text-white">
-                      Just say what you want done.
-                    </h3>
-                  </div>
-                </div>
-                <p className="mt-4 text-sm leading-relaxed text-slate-300">
-                  Type a plain instruction—like merging PDFs, shrinking a video, or building a
-                  12-slide presentation—and Eluntra opens the exact right tool automatically.
-                </p>
-                <div className="mt-6">
-                  <ChromaticButton
-                    type="button"
-                    variant="teal"
-                    onClick={() => onOpenWorkspace('ai', selectedCmd)}
-                  >
-                    Try Eluntra AI
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </ChromaticButton>
-                </div>
-              </div>
-
-              <div className="lg:col-span-7">
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {ROUTER_COMMANDS.map((cmd) => (
-                    <button
-                      key={cmd}
-                      type="button"
-                      onClick={() => setSelectedCmd(cmd)}
-                      className={`rounded-xl border px-3.5 py-2.5 text-left text-xs leading-snug backdrop-blur-md transition-colors cursor-pointer ${
-                        selectedCmd === cmd
-                          ? 'border-cyan-400 bg-white/12 text-white'
-                          : 'border-white/15 bg-white/5 text-slate-300 hover:border-white/30 hover:text-white'
-                      }`}
-                    >
-                      “{cmd}”
-                    </button>
-                  ))}
-                </div>
-
-                <div className="mt-4 rounded-xl border border-white/15 bg-[#050E1B]/80 p-5 backdrop-blur-md">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-sm font-semibold text-white">{plan.operationName}</p>
-                    <span className="font-mono text-xs text-cyan-300 tabular-nums">
-                      {plan.requiresAi
-                        ? `AI Assisted · ${plan.estimatedCredits} credits`
-                        : 'Instant File Tool · 0 AI credits'}
-                    </span>
-                  </div>
-                  <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
-                    {plan.steps[0]}. {plan.steps[plan.steps.length - 1]}.
-                  </p>
-                </div>
-              </div>
-            </div>
-            </article>
+            <section className="relative isolate h-[420px] w-full overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#0A2239] via-[#07182B] to-[#040C17] shadow-xl sm:h-[480px] lg:h-[520px]">
+              <TacticalGlobe3D markers={globeMarkers} countryStats={countryStats} />
+            </section>
           </ScrollReveal>
         </div>
       </div>
