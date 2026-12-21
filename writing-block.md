@@ -337,8 +337,7 @@ The frontend must not communicate directly with internal microservice databases 
 | NestJS | Backend microservices |
 | TypeScript | Backend language |
 | REST APIs | Synchronous communication |
-| RabbitMQ or NATS JetStream | Asynchronous messaging |
-| Prisma | Database access |
+| RabbitMQ |
 | PostgreSQL | Relational data |
 | Redis | Cache and ephemeral state |
 | Docker | Containerisation |
@@ -377,7 +376,7 @@ No AI provider secret keys should be exposed to the frontend.
 - Linux containers.
 - Managed PostgreSQL.
 - Redis.
-- RabbitMQ or NATS JetStream.
+- RabbitMQ 
 - S3-compatible object storage or Cloudflare R2.
 - OpenTelemetry.
 - Sentry or equivalent error tracking.
@@ -434,100 +433,7 @@ mfa_methods
 
 The Identity Service is responsible for authentication, not all organisation permissions.
 
-## 6.2 Workspace and Organisation Service
 
-**Responsibility:** Organisation and team management.
-
-Features:
-
-- Create organisation.
-- Create workspace.
-- Invite members.
-- Accept invitations.
-- Remove members.
-- Assign roles.
-- Manage team permissions.
-- Organisation settings.
-- Workspace settings.
-
-Roles:
-
-- Owner.
-- Administrator.
-- Designer.
-- Member.
-- Viewer.
-
-Suggested endpoints:
-
-```text
-POST   /organisations
-GET    /organisations
-GET    /organisations/:id
-PATCH  /organisations/:id
-POST   /organisations/:id/invitations
-GET    /organisations/:id/members
-PATCH  /organisations/:id/members/:memberId
-DELETE /organisations/:id/members/:memberId
-
-POST   /workspaces
-GET    /workspaces
-GET    /workspaces/:id
-PATCH  /workspaces/:id
-```
-
-Database: `workspace_db`
-
-Tables:
-
-```text
-organisations
-workspaces
-memberships
-invitations
-role_bindings
-workspace_settings
-```
-
-## 6.3 Project Service
-
-**Responsibility:** Organising user work.
-
-Features:
-
-- Create projects.
-- Rename projects.
-- Delete projects.
-- Create folders.
-- Move files between folders.
-- Project sharing.
-- Project activity references.
-
-Suggested endpoints:
-
-```text
-POST   /projects
-GET    /projects
-GET    /projects/:id
-PATCH  /projects/:id
-DELETE /projects/:id
-
-POST   /projects/:id/folders
-GET    /projects/:id/folders
-POST   /projects/:id/shares
-DELETE /projects/:id/shares/:shareId
-```
-
-Database: `project_db`
-
-Tables:
-
-```text
-projects
-folders
-project_shares
-project_settings
-```
 
 ## 6.4 File Service
 
@@ -1139,14 +1045,12 @@ For information that changes infrequently, services may maintain local read mode
 
 Use one primary durable messaging platform:
 
-- RabbitMQ, or
-- NATS JetStream.
+- RabbitMQ
 
 Select one for the initial production architecture and standardise event handling across services.
 
 RabbitMQ is a suitable choice for routing, queues, acknowledgements and dead-letter handling.
 
-NATS JetStream is an alternative for durable streams and event-oriented messaging.
 
 Do not use Redis as the sole durable inter-service event backbone.
 
@@ -1308,9 +1212,6 @@ The owning microservice remains responsible for resource-level authorisation.
 |---|---|
 | /auth | Identity |
 | /users | Identity |
-| /organisations | Workspace |
-| /workspaces | Workspace |
-| /members | Workspace |
 | /projects | Project |
 | /files | File |
 | /jobs | Job Orchestration |

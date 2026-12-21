@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { EluntraChatWidget } from '@/components/chat/EluntraChat';
 import './globals.css';
 import '../components/fan-gallery.css';
 
@@ -78,6 +79,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         {children}
+        <EluntraChatWidget />
       </body>
     </html>
   );

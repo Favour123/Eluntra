@@ -27,7 +27,7 @@ export function BackToTopButton({ showAfter = 480 }: BackToTopButtonProps) {
 
   return (
     <div
-      className={`fixed right-5 bottom-6 z-40 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] sm:right-8 sm:bottom-8 ${
+      className={`fixed right-5 bottom-20 z-40 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] sm:right-6 sm:bottom-22 ${
         visible
           ? 'translate-y-0 scale-100 opacity-100 pointer-events-auto'
           : 'translate-y-4 scale-95 opacity-0 pointer-events-none'

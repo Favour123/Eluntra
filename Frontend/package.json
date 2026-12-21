@@ -11,6 +11,7 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@google/genai": "^3.8.0",
     "@tailwindcss/postcss": "^4.3.5",
     "docx": "^9.16.2",
     "lucide-react": "^0.546.0",
