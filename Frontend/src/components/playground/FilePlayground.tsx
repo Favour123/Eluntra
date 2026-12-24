@@ -190,31 +190,48 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
     setDriveMessage(null);
 
     try {
-      // Convert standard Google Drive share link to direct download endpoint
-      let fetchUrl = trimmed;
-      const driveMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-      if (driveMatch?.[1]) {
-        fetchUrl = `https://drive.google.com/uc?export=download&id=${driveMatch[1]}`;
-      }
+      const res = await fetch('/api/v1/import-drive', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: trimmed }),
+      });
 
-      const res = await fetch(fetchUrl);
       if (!res.ok) {
-        throw new Error('Could not fetch file. Make sure sharing is set to "Anyone with the link".');
+        let errorMessage =
+          'Could not fetch file. Make sure sharing is set to "Anyone with the link".';
+        try {
+          const data = (await res.json()) as { error?: string };
+          if (data.error) errorMessage = data.error;
+        } catch {
+          // Ignore non-JSON error body
+        }
+        throw new Error(errorMessage);
       }
 
       const blob = await res.blob();
-      const mime = blob.type || 'application/octet-stream';
+      const mimeType =
+        (res.headers.get('content-type') || blob.type || 'application/octet-stream')
+          .split(';')[0]
+          .trim();
+      const rawFilenameHeader = res.headers.get('x-imported-filename');
       const fallbackExt =
         slug.includes('pdf') ? 'pdf' : slug.includes('video') ? 'mp4' : 'png';
-      const importedFile = new File([blob], `drive-file.${fallbackExt}`, { type: mime });
+      let filename = `drive-file.${fallbackExt}`;
+      if (rawFilenameHeader) {
+        try {
+          filename = decodeURIComponent(rawFilenameHeader);
+        } catch {
+          filename = rawFilenameHeader;
+        }
+      }
+
+      const importedFile = new File([blob], filename, { type: mimeType });
       addFiles([importedFile]);
       setDriveUrl('');
       setDriveModalOpen(false);
     } catch (err) {
       setDriveMessage(
-        err instanceof Error
-          ? `${err.message} (Tip: Google Drive blocks direct cross-origin downloads in some browsers — download to your device and drop it here for instant processing.)`
-          : 'Unable to import from that link.'
+        err instanceof Error ? err.message : 'Unable to import from that link.'
       );
     } finally {
       setDriveLoading(false);
