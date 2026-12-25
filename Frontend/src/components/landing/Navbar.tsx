@@ -233,9 +233,9 @@ export function Navbar({ theme, onToggleTheme, onOpenWorkspace, onLaunchTool }: 
               <div
                 role="region"
                 aria-label="All file and media tools"
-                className="glass-prism animate-dropdown-in absolute top-full left-1/2 z-50 mt-4 w-[780px] max-w-[92vw] -translate-x-1/2 rounded-3xl border border-slate-200/90 p-6 shadow-2xl dark:border-white/15"
+                className="glass-prism animate-dropdown-in absolute top-full left-1/2 z-50 mt-4 w-[920px] max-w-[94vw] -translate-x-1/2 rounded-3xl border border-slate-200/90 p-6 shadow-2xl dark:border-white/15"
               >
-                <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-6 lg:grid-cols-5">
                   {SEO_TOOL_CATEGORIES.map((category) => (
                     <div key={category}>
                       <p className="text-[11px] font-bold tracking-[0.12em] text-[#088395] uppercase dark:text-cyan-400">

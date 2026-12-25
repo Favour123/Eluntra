@@ -11,9 +11,14 @@ export type ToolSubAction =
   | 'img-convert'
   | 'img-resize'
   | 'vid-compress'
+  | 'vid-convert'
   | 'vid-trim'
   | 'vid-gif'
   | 'vid-audio'
+  | 'audio-convert'
+  | 'audio-enhance'
+  | 'audio-transcribe'
+  | 'pdf-audio'
   | 'docx-to-pptx'
   | 'ai-deck'
   | 'rebrand-pptx'
@@ -27,7 +32,7 @@ export interface SeoToolItem {
   slug: string;
   href?: string;
   shortDesc: string;
-  category: 'PDF Tools' | 'Image Tools' | 'Video Tools' | 'Presentations & Design';
+  category: 'PDF Tools' | 'Image Tools' | 'Video Tools' | 'Audio Tools' | 'Presentations & Design';
   targetModule: Exclude<WorkspaceModuleId, 'overview' | 'jobs' | 'ai'>;
   subAction: ToolSubAction;
   popular?: boolean;
@@ -37,6 +42,7 @@ export const SEO_TOOL_CATEGORIES: Array<SeoToolItem['category']> = [
   'PDF Tools',
   'Image Tools',
   'Video Tools',
+  'Audio Tools',
   'Presentations & Design',
 ];
 
@@ -139,31 +145,122 @@ export const SEO_TOOLS: SeoToolItem[] = [
     popular: true,
   },
   {
+    id: 'tool-mp4-converter',
+    label: 'MP4 Converter',
+    slug: '#mp4-converter',
+    href: '/mp4-converter',
+    shortDesc: 'Convert recordings and clips into lightweight MP4 or WebM video files.',
+    category: 'Video Tools',
+    targetModule: 'video',
+    subAction: 'vid-convert',
+    popular: true,
+  },
+  {
     id: 'tool-video-gif',
     label: 'Video to GIF',
     slug: '#video-to-gif',
-    shortDesc: 'Turn short product demos and clips into smooth looping GIFs.',
+    href: '/video-to-gif',
+    shortDesc: 'Turn short product demos and clips into smooth looping animated GIFs.',
     category: 'Video Tools',
     targetModule: 'video',
     subAction: 'vid-gif',
   },
   {
-    id: 'tool-extract-audio',
-    label: 'Extract Audio from Video',
-    slug: '#extract-audio',
-    shortDesc: 'Pull a clean audio track from meetings, interviews, or recordings.',
+    id: 'tool-mov-to-mp4',
+    label: 'MOV to MP4',
+    slug: '#mov-to-mp4',
+    href: '/mov-to-mp4',
+    shortDesc: 'Convert Apple QuickTime (.mov) videos into universal MP4 format.',
     category: 'Video Tools',
+    targetModule: 'video',
+    subAction: 'vid-convert',
+  },
+  {
+    id: 'tool-video-converter',
+    label: 'Video Converter',
+    slug: '#video-converter',
+    href: '/video-converter',
+    shortDesc: 'Re-encode and convert video clips with selectable quality presets.',
+    category: 'Video Tools',
+    targetModule: 'video',
+    subAction: 'vid-convert',
+  },
+
+  // Audio Tools
+  {
+    id: 'tool-mp3-converter',
+    label: 'MP3 Converter',
+    slug: '#mp3-converter',
+    href: '/mp3-converter',
+    shortDesc: 'Convert audio recordings into portable MP3-compatible, WAV, or WebM audio.',
+    category: 'Audio Tools',
+    targetModule: 'video',
+    subAction: 'audio-convert',
+    popular: true,
+  },
+  {
+    id: 'tool-mp4-to-mp3',
+    label: 'MP4 to MP3',
+    slug: '#mp4-to-mp3',
+    href: '/mp4-to-mp3',
+    shortDesc: 'Extract crisp audio tracks directly from MP4 videos in your browser.',
+    category: 'Audio Tools',
+    targetModule: 'video',
+    subAction: 'vid-audio',
+    popular: true,
+  },
+  {
+    id: 'tool-video-to-mp3',
+    label: 'Video to MP3',
+    slug: '#video-to-mp3',
+    href: '/video-to-mp3',
+    shortDesc: 'Pull clean audio from lectures, interviews, or screen recordings.',
+    category: 'Audio Tools',
     targetModule: 'video',
     subAction: 'vid-audio',
   },
   {
-    id: 'tool-trim-video',
-    label: 'Trim Video Clip',
-    slug: '#trim-video',
-    shortDesc: 'Cut start and end timestamps precisely without re-editing.',
-    category: 'Video Tools',
+    id: 'tool-audio-converter',
+    label: 'Audio Converter',
+    slug: '#audio-converter',
+    href: '/audio-converter',
+    shortDesc: 'Convert between WAV, MP3-compatible, and WebM audio with sample rate control.',
+    category: 'Audio Tools',
     targetModule: 'video',
-    subAction: 'vid-trim',
+    subAction: 'audio-convert',
+  },
+  {
+    id: 'tool-enhance-audio',
+    label: 'Audio Cleaner & Trimmer',
+    slug: '#enhance-audio',
+    href: '/enhance-audio',
+    shortDesc: 'Remove background hum, normalize voice loudness, and trim dead silence.',
+    category: 'Audio Tools',
+    targetModule: 'video',
+    subAction: 'audio-enhance',
+    popular: true,
+  },
+  {
+    id: 'tool-audio-to-text',
+    label: 'Audio to Transcript & Notes',
+    slug: '#audio-to-text',
+    href: '/audio-to-text',
+    shortDesc: 'Transcribe audio or video into summaries, action items, and DOCX/PDF/PPTX exports.',
+    category: 'Audio Tools',
+    targetModule: 'video',
+    subAction: 'audio-transcribe',
+    popular: true,
+  },
+  {
+    id: 'tool-pdf-to-audio',
+    label: 'PDF to Audio Podcast',
+    slug: '#pdf-to-audio',
+    href: '/pdf-to-audio',
+    shortDesc: 'Turn any PDF report into a spoken executive briefing or 2-speaker podcast.',
+    category: 'Audio Tools',
+    targetModule: 'pdf',
+    subAction: 'pdf-audio',
+    popular: true,
   },
 
   // Presentations & Design

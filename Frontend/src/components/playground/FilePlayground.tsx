@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
+  AudioLines,
   CheckCircle2,
   Cloud,
   Download,
@@ -12,6 +13,7 @@ import {
   HardDrive,
   Image as ImageIcon,
   Loader2,
+  Music,
   Plus,
   RotateCcw,
   Trash2,
@@ -38,7 +40,49 @@ import {
   mergePdfFiles,
   type ImageToPdfOptions,
 } from '@/lib/processors/pdfProcessors';
+import {
+  convertAudioOrExtractFromVideo,
+  convertVideoFile,
+  enhanceAndTrimAudio,
+  videoToGifFile,
+  type AudioEnhanceOptions,
+  type AudioOutputFormat,
+  type VideoConvertQuality,
+  type VideoOutputFormat,
+} from '@/lib/processors/audioProcessors';
 import { renderPdfFirstPageThumbnail } from '@/lib/processors/pdfThumbnail';
+
+function MediaResultPreview({ blob, mimeType, filename }: { blob: Blob; mimeType: string; filename: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const objectUrl = URL.createObjectURL(blob);
+    setUrl(objectUrl);
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [blob]);
+
+  if (!url) return null;
+
+  if (mimeType.startsWith('audio/')) {
+    return (
+      <div className="mt-2.5 w-full rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5 dark:border-white/10 dark:bg-[#07111F]">
+        <audio src={url} controls className="h-9 w-full" />
+      </div>
+    );
+  }
+
+  if (mimeType === 'image/gif') {
+    return (
+      <div className="mt-2.5 flex w-full justify-center rounded-xl border border-slate-200/80 bg-slate-50/80 p-2 dark:border-white/10 dark:bg-[#07111F]">
+        <img src={url} alt={filename} className="max-h-44 rounded-lg object-contain" />
+      </div>
+    );
+  }
+
+  return null;
+}
 
 interface QueuedFile {
   id: string;
@@ -72,6 +116,25 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
   const [targetImageFormat, setTargetImageFormat] = useState<'image/webp' | 'image/jpeg' | 'image/png'>('image/webp');
   const [imageQuality, setImageQuality] = useState<number>(88);
 
+  // Video converter & GIF settings
+  const [videoTargetFormat, setVideoTargetFormat] = useState<VideoOutputFormat>('mp4');
+  const [videoConvertQuality, setVideoConvertQuality] = useState<VideoConvertQuality>('balanced');
+  const [gifFps, setGifFps] = useState<number>(12);
+  const [gifWidth, setGifWidth] = useState<number>(480);
+  const [gifMaxSeconds, setGifMaxSeconds] = useState<number>(10);
+
+  // Audio converter & enhancer settings
+  const [audioTargetFormat, setAudioTargetFormat] = useState<AudioOutputFormat>(
+    slug === 'mp3-converter' || slug === 'mp4-to-mp3' || slug === 'video-to-mp3' ? 'mp3' : 'wav'
+  );
+  const [audioSampleRate, setAudioSampleRate] = useState<number>(44100);
+  const [audioEnhance, setAudioEnhance] = useState<AudioEnhanceOptions>({
+    removeNoise: true,
+    normalize: true,
+    trimSilence: true,
+    silenceThresholdDb: -38,
+  });
+
   // Processing state
   const [processing, setProcessing] = useState(false);
   const [progress, setProgress] = useState<number>(0);
@@ -102,7 +165,10 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
     setResults([]);
 
     const nextItems: QueuedFile[] = arr.map((file) => {
-      const isMedia = file.type.startsWith('image/') || file.type.startsWith('video/');
+      const isAudio =
+        file.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|flac|aac)$/i.test(file.name);
+      const isMedia =
+        file.type.startsWith('image/') || file.type.startsWith('video/') || isAudio;
       const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
       return {
         id: `${file.name}-${file.size}-${crypto.randomUUID()}`,
@@ -245,9 +311,16 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
       return;
     }
 
+    const isFrameProgressTool =
+      slug === 'compress-video' ||
+      slug === 'video-converter' ||
+      slug === 'mp4-converter' ||
+      slug === 'mov-to-mp4' ||
+      slug === 'video-to-gif';
+
     setProcessing(true);
     setError(null);
-    setProgress(slug === 'compress-video' ? 1 : 15);
+    setProgress(isFrameProgressTool ? 1 : 15);
     setResults([]);
 
     try {
@@ -278,6 +351,38 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
       } else if (slug === 'compress-video') {
         const res = await compressVideoFile(rawFiles[0], compressionLevel, (pct) => setProgress(pct));
         outputs.push(res);
+      } else if (slug === 'video-converter' || slug === 'mp4-converter' || slug === 'mov-to-mp4') {
+        const res = await convertVideoFile(
+          rawFiles[0],
+          videoTargetFormat,
+          videoConvertQuality,
+          (pct) => setProgress(pct)
+        );
+        outputs.push(res);
+      } else if (slug === 'video-to-gif') {
+        const res = await videoToGifFile(
+          rawFiles[0],
+          { fps: gifFps, width: gifWidth, maxSeconds: gifMaxSeconds },
+          (pct) => setProgress(pct)
+        );
+        outputs.push(res);
+      } else if (
+        slug === 'audio-converter' ||
+        slug === 'mp3-converter' ||
+        slug === 'mp4-to-mp3' ||
+        slug === 'video-to-mp3'
+      ) {
+        for (let i = 0; i < rawFiles.length; i++) {
+          outputs.push(
+            await convertAudioOrExtractFromVideo(rawFiles[i], audioTargetFormat, audioSampleRate)
+          );
+          setProgress(Math.round(((i + 1) / rawFiles.length) * 100));
+        }
+      } else if (slug === 'enhance-audio') {
+        for (let i = 0; i < rawFiles.length; i++) {
+          outputs.push(await enhanceAndTrimAudio(rawFiles[i], audioEnhance));
+          setProgress(Math.round(((i + 1) / rawFiles.length) * 100));
+        }
       }
 
       setResults(outputs);
@@ -450,24 +555,33 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
                   {results.map((item) => (
                     <li
                       key={item.filename}
-                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                      className="flex flex-col gap-1 px-4 py-3"
                     >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-[#0A2239] dark:text-white">
-                          {item.filename}
-                        </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          {item.summary} · {formatBytes(item.processedSize)}
-                        </p>
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-[#0A2239] dark:text-white">
+                            {item.filename}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {item.summary} · {formatBytes(item.processedSize)}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => downloadBlob(item.blob, item.filename)}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#088395] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0A2239] dark:bg-cyan-400 dark:text-[#050C16] dark:hover:bg-cyan-300 cursor-pointer"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          <span>Download</span>
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => downloadBlob(item.blob, item.filename)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#088395] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0A2239] dark:bg-cyan-400 dark:text-[#050C16] dark:hover:bg-cyan-300 cursor-pointer"
-                      >
-                        <Download className="h-3.5 w-3.5" />
-                        <span>Download</span>
-                      </button>
+                      {(item.mimeType.startsWith('audio/') || item.mimeType === 'image/gif') && (
+                        <MediaResultPreview
+                          blob={item.blob}
+                          mimeType={item.mimeType}
+                          filename={item.filename}
+                        />
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -499,6 +613,9 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
                 {files.map((item, idx) => {
                   const isImage = item.file.type.startsWith('image/');
                   const isVideo = item.file.type.startsWith('video/');
+                  const isAudio =
+                    item.file.type.startsWith('audio/') ||
+                    /\.(mp3|wav|m4a|ogg|flac|aac)$/i.test(item.file.name);
 
                   const isDragged = draggedIndex === idx;
                   const isDropTarget = dragOverIndex === idx && draggedIndex !== null && draggedIndex !== idx;
@@ -580,6 +697,16 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
                             muted
                             className="h-full w-full object-contain"
                           />
+                        ) : isAudio && item.previewUrl ? (
+                          <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-2">
+                            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#088395]/12 text-[#088395] dark:bg-cyan-400/15 dark:text-cyan-300">
+                              <AudioLines className="h-7 w-7" aria-hidden="true" />
+                            </div>
+                            <span className="rounded-full bg-[#088395]/10 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-[#088395] uppercase dark:bg-cyan-400/15 dark:text-cyan-300">
+                              Audio Track
+                            </span>
+                            <audio src={item.previewUrl} controls className="h-8 w-full" />
+                          </div>
                         ) : item.previewUrl ? (
                           /* Real rendered Page 1 preview of the uploaded PDF */
                           <img
@@ -617,6 +744,8 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
                       <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
                         {isVideo ? (
                           <Film className="h-3 w-3" />
+                        ) : isAudio ? (
+                          <Music className="h-3 w-3" />
                         ) : isImage ? (
                           <ImageIcon className="h-3 w-3" />
                         ) : (
@@ -887,6 +1016,288 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
                 </div>
               )}
 
+              {/* Video converter options */}
+              {(slug === 'video-converter' || slug === 'mp4-converter' || slug === 'mov-to-mp4') && (
+                <div className="mt-5 space-y-5">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      Target format
+                    </label>
+                    <div className="mt-2 grid grid-cols-2 gap-2">
+                      {(
+                        [
+                          { label: 'MP4', value: 'mp4' },
+                          { label: 'WebM', value: 'webm' },
+                        ] as const
+                      ).map((fmt) => (
+                        <button
+                          key={fmt.value}
+                          type="button"
+                          onClick={() => setVideoTargetFormat(fmt.value)}
+                          className={`rounded-lg border px-3 py-2.5 text-xs font-semibold cursor-pointer ${
+                            videoTargetFormat === fmt.value
+                              ? 'border-[#088395] bg-[#088395]/10 text-[#088395] dark:border-cyan-400 dark:text-cyan-300'
+                              : 'border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300'
+                          }`}
+                        >
+                          {fmt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      Quality preset
+                    </label>
+                    <div className="mt-2 grid grid-cols-3 gap-2">
+                      {(
+                        [
+                          { label: 'High', value: 'high' },
+                          { label: 'Balanced', value: 'balanced' },
+                          { label: 'Compact', value: 'compact' },
+                        ] as const
+                      ).map((q) => (
+                        <button
+                          key={q.value}
+                          type="button"
+                          onClick={() => setVideoConvertQuality(q.value)}
+                          className={`rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer ${
+                            videoConvertQuality === q.value
+                              ? 'border-[#088395] bg-[#088395]/10 text-[#088395] dark:border-cyan-400 dark:text-cyan-300'
+                              : 'border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300'
+                          }`}
+                        >
+                          {q.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Video to GIF options */}
+              {slug === 'video-to-gif' && (
+                <div className="mt-5 space-y-5">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      Frame rate (FPS)
+                    </label>
+                    <div className="mt-2 grid grid-cols-3 gap-2">
+                      {[8, 12, 15].map((fps) => (
+                        <button
+                          key={fps}
+                          type="button"
+                          onClick={() => setGifFps(fps)}
+                          className={`rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer ${
+                            gifFps === fps
+                              ? 'border-[#088395] bg-[#088395]/10 text-[#088395] dark:border-cyan-400 dark:text-cyan-300'
+                              : 'border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300'
+                          }`}
+                        >
+                          {fps} FPS
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      Output width
+                    </label>
+                    <div className="mt-2 grid grid-cols-3 gap-2">
+                      {[360, 480, 640].map((w) => (
+                        <button
+                          key={w}
+                          type="button"
+                          onClick={() => setGifWidth(w)}
+                          className={`rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer ${
+                            gifWidth === w
+                              ? 'border-[#088395] bg-[#088395]/10 text-[#088395] dark:border-cyan-400 dark:text-cyan-300'
+                              : 'border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300'
+                          }`}
+                        >
+                          {w}px
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      Max clip length
+                    </label>
+                    <div className="mt-2 grid grid-cols-3 gap-2">
+                      {[5, 10, 15].map((sec) => (
+                        <button
+                          key={sec}
+                          type="button"
+                          onClick={() => setGifMaxSeconds(sec)}
+                          className={`rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer ${
+                            gifMaxSeconds === sec
+                              ? 'border-[#088395] bg-[#088395]/10 text-[#088395] dark:border-cyan-400 dark:text-cyan-300'
+                              : 'border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300'
+                          }`}
+                        >
+                          {sec}s
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Audio converter & video-to-audio options */}
+              {(slug === 'audio-converter' ||
+                slug === 'mp3-converter' ||
+                slug === 'mp4-to-mp3' ||
+                slug === 'video-to-mp3') && (
+                <div className="mt-5 space-y-5">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      Output format
+                    </label>
+                    <div className="mt-2 grid grid-cols-1 gap-2">
+                      {(
+                        [
+                          { label: 'WAV (Lossless PCM)', value: 'wav' },
+                          { label: 'MP3-compatible Audio', value: 'mp3' },
+                          { label: 'WebM Audio (Opus)', value: 'webm' },
+                        ] as const
+                      ).map((fmt) => (
+                        <button
+                          key={fmt.value}
+                          type="button"
+                          onClick={() => setAudioTargetFormat(fmt.value)}
+                          className={`rounded-lg border px-3 py-2.5 text-left text-xs font-semibold cursor-pointer ${
+                            audioTargetFormat === fmt.value
+                              ? 'border-[#088395] bg-[#088395]/10 text-[#088395] dark:border-cyan-400 dark:text-cyan-300'
+                              : 'border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300'
+                          }`}
+                        >
+                          {fmt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      Sample rate
+                    </label>
+                    <div className="mt-2 grid grid-cols-2 gap-2">
+                      {[
+                        { label: '44.1 kHz', value: 44100 },
+                        { label: '48 kHz', value: 48000 },
+                      ].map((sr) => (
+                        <button
+                          key={sr.value}
+                          type="button"
+                          onClick={() => setAudioSampleRate(sr.value)}
+                          className={`rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer ${
+                            audioSampleRate === sr.value
+                              ? 'border-[#088395] bg-[#088395]/10 text-[#088395] dark:border-cyan-400 dark:text-cyan-300'
+                              : 'border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300'
+                          }`}
+                        >
+                          {sr.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Audio Cleaner & Silence Trimmer options */}
+              {slug === 'enhance-audio' && (
+                <div className="mt-5 space-y-4">
+                  {(
+                    [
+                      {
+                        key: 'removeNoise' as const,
+                        title: 'Remove Background Hum',
+                        desc: '80 Hz high-pass filter + 3 kHz vocal clarity boost',
+                      },
+                      {
+                        key: 'normalize' as const,
+                        title: 'Normalize Volume',
+                        desc: 'Dynamic compression & peak leveling to -1 dBFS',
+                      },
+                      {
+                        key: 'trimSilence' as const,
+                        title: 'Trim Dead Silence',
+                        desc: 'Strip pauses longer than 0.35s automatically',
+                      },
+                    ] as const
+                  ).map((toggle) => {
+                    const active = audioEnhance[toggle.key];
+                    return (
+                      <button
+                        key={toggle.key}
+                        type="button"
+                        onClick={() =>
+                          setAudioEnhance((prev) => ({ ...prev, [toggle.key]: !prev[toggle.key] }))
+                        }
+                        className={`flex w-full items-start justify-between gap-3 rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
+                          active
+                            ? 'border-[#088395] bg-[#088395]/6 dark:border-cyan-400 dark:bg-cyan-400/10'
+                            : 'border-slate-200/90 dark:border-white/10'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-[#0A2239] dark:text-white">
+                            {toggle.title}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                            {toggle.desc}
+                          </p>
+                        </div>
+                        <span
+                          className={`mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+                            active
+                              ? 'bg-[#088395] dark:bg-cyan-400'
+                              : 'bg-slate-300 dark:bg-white/20'
+                          }`}
+                        >
+                          <span
+                            className={`h-4 w-4 rounded-full bg-white shadow-xs transition-transform dark:bg-[#050C16] ${
+                              active ? 'translate-x-4' : 'translate-x-0'
+                            }`}
+                          />
+                        </span>
+                      </button>
+                    );
+                  })}
+
+                  {audioEnhance.trimSilence && (
+                    <div className="pt-1">
+                      <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        <span>Silence Sensitivity</span>
+                        <span>{audioEnhance.silenceThresholdDb} dB</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={-55}
+                        max={-20}
+                        step={1}
+                        value={audioEnhance.silenceThresholdDb}
+                        onChange={(e) =>
+                          setAudioEnhance((prev) => ({
+                            ...prev,
+                            silenceThresholdDb: Number(e.target.value),
+                          }))
+                        }
+                        className="mt-2 w-full accent-[#088395]"
+                      />
+                      <div className="mt-1 flex justify-between text-[10px] text-slate-400">
+                        <span>Gentle (-55 dB)</span>
+                        <span>Aggressive (-20 dB)</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {error && (
                 <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
                   {error}
@@ -905,9 +1316,15 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
                       style={{ width: `${Math.max(progress, 6)}%` }}
                     />
                   </div>
-                  {slug === 'compress-video' && (
+                  {(slug === 'compress-video' ||
+                    slug === 'video-converter' ||
+                    slug === 'mp4-converter' ||
+                    slug === 'mov-to-mp4' ||
+                    slug === 'video-to-gif') && (
                     <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-                      Re-encoding video frames in your browser. Keep this tab active until complete.
+                      {slug === 'video-to-gif'
+                        ? 'Capturing video frames and encoding GIF89a in your browser…'
+                        : 'Re-encoding video frames in your browser. Keep this tab active until complete.'}
                     </p>
                   )}
                 </div>

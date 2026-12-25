@@ -113,8 +113,8 @@ export function Footer({ onLaunchTool, onOpenWorkspace }: FooterProps) {
         </button>
       </div>
 
-      {/* Row 2: Full-bleed 4-column grid with Stackgate vertical hairline dividers mirroring EVERY Homepage SEO Tool */}
-      <div className="grid grid-cols-1 divide-y divide-white/10 border-b border-white/15 md:grid-cols-2 md:divide-y-0 md:divide-x lg:grid-cols-4">
+      {/* Row 2: Full-bleed 5-column grid with Stackgate vertical hairline dividers mirroring EVERY Homepage SEO Tool */}
+      <div className="grid grid-cols-1 divide-y divide-white/10 border-b border-white/15 md:grid-cols-2 md:divide-y-0 md:divide-x lg:grid-cols-5">
         {SEO_TOOL_CATEGORIES.map((category, colIdx) => (
           <div
             key={category}
@@ -231,7 +231,7 @@ export function Footer({ onLaunchTool, onOpenWorkspace }: FooterProps) {
             Terms of Service
           </Link>
           <span className="hidden sm:inline text-white/25">|</span>
-          <span>PDF · IMAGE · VIDEO · PRESENTATIONS</span>
+          <span>PDF · IMAGE · VIDEO · AUDIO · PRESENTATIONS</span>
         </div>
       </div>
     </footer>

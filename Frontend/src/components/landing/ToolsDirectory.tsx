@@ -17,6 +17,7 @@ const FILTER_TABS: Array<{ value: ToolFilter; label: string }> = [
   { value: 'PDF Tools', label: 'PDF' },
   { value: 'Image Tools', label: 'Image' },
   { value: 'Video Tools', label: 'Video' },
+  { value: 'Audio Tools', label: 'Audio' },
   { value: 'Presentations & Design', label: 'Slides & Design' },
 ];
 
