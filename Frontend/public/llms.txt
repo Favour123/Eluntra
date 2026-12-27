@@ -60,6 +60,12 @@
 - Cleaning voice recordings, extracting audio from videos, and turning recordings into written meeting notes.
 - Turning long PDF reports into spoken audio briefings or drafting multi-format documents (PDF/DOCX/PPTX).
 
+## Comparisons
+
+- [Eluntra vs iLovePDF](https://eluntra.vercel.app/compare/eluntra-vs-ilovepdf): Side-by-side comparison of browser-local privacy, PDF tools, video/audio capabilities, AI studios, rich text editor, and pricing.
+- [Eluntra vs FreeConvert](https://eluntra.vercel.app/compare/eluntra-vs-freeconvert): Comparison of unlimited browser-local processing vs FreeConvert's 20 conversion-minute daily cap, Audio Cleaner, PDF tools, and AI studios.
+- [Best Free Online PDF, Video & Audio Tools (2026)](https://eluntra.vercel.app/compare/best-free-pdf-and-video-tools): Practical 2026 buyer's guide comparing Eluntra, iLovePDF, and FreeConvert by use case.
+
 ## Legal & Contact
 
 - [Home](https://eluntra.vercel.app/)

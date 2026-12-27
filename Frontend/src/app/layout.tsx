@@ -47,29 +47,57 @@ export const metadata: Metadata = {
 
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'Eluntra',
-  applicationCategory: 'ProductivityApplication',
-  operatingSystem: 'All',
-  description:
-    'Online workspace to convert image to PDF, merge PDF, compress PDF, reduce video size, convert Word to PowerPoint, and create branded designs.',
-  featureList: [
-    'Convert Image to PDF',
-    'Merge PDF',
-    'Compress PDF',
-    'Split and Extract PDF Pages',
-    'Reduce Video Size',
-    'Video to GIF',
-    'Extract Audio from Video',
-    'Compress and Convert Images',
-    'Convert Word to PowerPoint',
-    'AI Presentation Maker',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
+      name: 'Eluntra',
+      url: SITE_URL,
+      logo: `${SITE_URL}/favicon.png`,
+      description:
+        'Browser-local PDF, image, video, audio, document, and AI presentation productivity workspace with zero watermarks and no sign-up required.',
+      sameAs: ['https://github.com/Favour123/Eluntra'],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: 'Eluntra',
+      publisher: {
+        '@id': `${SITE_URL}/#organization`,
+      },
+    },
+    {
+      '@type': 'WebApplication',
+      '@id': `${SITE_URL}/#webapp`,
+      name: 'Eluntra',
+      url: SITE_URL,
+      applicationCategory: 'ProductivityApplication',
+      operatingSystem: 'All',
+      publisher: {
+        '@id': `${SITE_URL}/#organization`,
+      },
+      description:
+        'Online workspace to convert image to PDF, merge and compress PDFs, compress and convert video & audio, clean audio, transcribe audio to Word/PDF/PPTX, turn PDFs into audio podcasts, and edit rich documents.',
+      featureList: [
+        'Convert Image to PDF',
+        'Merge PDF',
+        'Compress PDF',
+        'Reduce Video Size & Convert Video (MP4, MOV, WebM, GIF)',
+        'Compress & Convert Images (JPG, PNG, WebP)',
+        'Audio Tools (Compress Audio, MP3 Converter, MP4/Video to MP3, Audio Converter)',
+        'Audio Cleaner & Silence Trimmer',
+        'AI Audio to Transcript & Structured Notes (PDF, Word, PowerPoint)',
+        'AI PDF to Audio Podcast & Briefing',
+        'Word-Grade Text Editor (PDF, DOCX, PPTX Export)',
+      ],
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+    },
   ],
-  offers: {
-    '@type': 'Offer',
-    price: '0',
-    priceCurrency: 'USD',
-  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

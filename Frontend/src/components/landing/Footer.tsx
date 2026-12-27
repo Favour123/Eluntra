@@ -224,6 +224,12 @@ export function Footer({ onLaunchTool, onOpenWorkspace }: FooterProps) {
       <div className="flex flex-col items-center justify-between gap-3 bg-[#02050A] px-4 py-6 text-center font-mono text-[10px] tracking-[0.14em] text-white/55 uppercase sm:px-6 sm:text-[11px] sm:tracking-[0.18em] md:flex-row md:px-10 md:text-left">
         <span>© ELUNTRA | {new Date().getFullYear()}</span>
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+          <Link href="/compare/eluntra-vs-ilovepdf" className="transition-colors hover:text-cyan-300">
+            Eluntra vs iLovePDF
+          </Link>
+          <Link href="/compare/eluntra-vs-freeconvert" className="transition-colors hover:text-cyan-300">
+            Eluntra vs FreeConvert
+          </Link>
           <Link href="/privacy" className="transition-colors hover:text-cyan-300">
             Privacy Policy
           </Link>

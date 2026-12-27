@@ -19,12 +19,24 @@ interface ContactErrors {
   message?: string;
 }
 
+const REFERRAL_SOURCES = [
+  'Google Search',
+  'ChatGPT',
+  'Gemini / Google AI',
+  'Perplexity',
+  'YouTube',
+  'Reddit',
+  'Friend / Colleague',
+  'Other',
+] as const;
+
 export function ContactPageContent() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
+  const [referralSource, setReferralSource] = useState('');
   const [message, setMessage] = useState('');
   const [attachments, setAttachments] = useState<File[]>([]);
   const [errors, setErrors] = useState<ContactErrors>({});
@@ -70,6 +82,7 @@ export function ContactPageContent() {
           subject: subject.trim(),
           message: message.trim(),
           organisation: subject.trim(),
+          referralSource: referralSource || undefined,
           attachmentCount: attachments.length,
         }),
       });
@@ -89,6 +102,7 @@ export function ContactPageContent() {
     setFullName('');
     setEmail('');
     setSubject('');
+    setReferralSource('');
     setMessage('');
     setAttachments([]);
     setErrors({});
@@ -264,6 +278,29 @@ export function ContactPageContent() {
                       {errors.subject}
                     </p>
                   )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-referral"
+                    className="block text-xs font-semibold text-[#0A2239] dark:text-slate-200"
+                  >
+                    How did you hear about Eluntra?{' '}
+                    <span className="font-normal text-slate-400">(Optional)</span>
+                  </label>
+                  <select
+                    id="contact-referral"
+                    value={referralSource}
+                    onChange={(e) => setReferralSource(e.target.value)}
+                    className="mt-2 w-full cursor-pointer rounded-2xl border border-slate-200/90 bg-white px-4 py-3 text-sm text-slate-900 transition-colors focus:border-[#088395] focus:outline-none dark:border-white/15 dark:bg-[#081322] dark:text-white dark:focus:border-cyan-400"
+                  >
+                    <option value="">Select an option...</option>
+                    {REFERRAL_SOURCES.map((source) => (
+                      <option key={source} value={source}>
+                        {source}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>

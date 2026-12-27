@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { COMPARE_SLUGS } from '@/data/comparePages';
 import { SEO_PAGE_LIST, SITE_URL } from '@/data/seoPages';
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -41,5 +42,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     };
   });
 
-  return [...staticRoutes, ...toolRoutes];
+  const compareRoutes: MetadataRoute.Sitemap = COMPARE_SLUGS.map((slug) => ({
+    url: `${SITE_URL}/compare/${slug}`,
+    lastModified: now,
+    changeFrequency: 'monthly',
+    priority: 0.85,
+  }));
+
+  return [...staticRoutes, ...toolRoutes, ...compareRoutes];
 }
