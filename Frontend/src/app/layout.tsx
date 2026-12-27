@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { EluntraChatWidget } from '@/components/chat/EluntraChat';
+import { SITE_URL } from '@/data/seoPages';
 import './globals.css';
 import '../components/fan-gallery.css';
 
@@ -13,6 +14,14 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  alternates: {
+    canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   title: 'Eluntra — Convert Image to PDF, Merge PDF, Reduce Video Size & Slides',
   description:
     'Free online tools to convert image to PDF, merge and compress PDFs, reduce video size, convert Word to PowerPoint, and design branded visuals in one workspace.',

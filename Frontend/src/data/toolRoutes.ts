@@ -13,7 +13,8 @@ export type PlaygroundToolSlug =
   | 'mp4-to-mp3'
   | 'video-to-mp3'
   | 'audio-converter'
-  | 'enhance-audio';
+  | 'enhance-audio'
+  | 'compress-audio';
 
 export interface CompressionOption {
   id: 'extreme' | 'recommended' | 'less';
@@ -265,6 +266,20 @@ export const PLAYGROUND_TOOLS: Record<PlaygroundToolSlug, PlaygroundToolConfig> 
     actionLabel: 'Clean & Trim Audio',
     processingLabel: 'Enhancing audio…',
     sidebarTitle: 'Audio cleanup',
+    accentColor: '#088395',
+  },
+  'compress-audio': {
+    slug: 'compress-audio',
+    title: 'Compress Audio',
+    shortTitle: 'Compress Audio',
+    subtitle: 'Reduce MP3, WAV, M4A, and OGG audio file size cleanly right in your browser.',
+    category: 'Audio Tools',
+    accept: 'audio/*,.mp3,.wav,.m4a,.ogg,.webm,.flac',
+    acceptLabel: 'MP3, WAV, M4A, OGG, WebM, or FLAC audio',
+    multiple: true,
+    actionLabel: 'Compress Audio',
+    processingLabel: 'Compressing audio…',
+    sidebarTitle: 'Compression level',
     accentColor: '#088395',
   },
 };

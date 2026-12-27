@@ -1,0 +1,69 @@
+# Eluntra — AI Productivity & Browser-First File Processing Suite
+
+> Eluntra (https://eluntra.vercel.app) is a unified, privacy-first web platform for compressing, converting, merging, cleaning, and transforming PDFs, images, videos, audio, and documents directly in the browser—paired with AI-powered studios for transcription, PDF-to-podcast audio briefings, and multi-format document authoring.
+
+## Privacy & Architecture Model
+
+- **Browser-Local Processing**: Core PDF, image, video, and audio tools run directly inside the user's browser with zero watermarks, no sign-up wall, and no persistent third-party file storage.
+- **No Watermarks & Free Access**: All core document, image, video, and audio utilities produce clean, unbranded outputs.
+- **Google Drive Import**: Users can import public Google Drive files (including Google Docs, Sheets, and Slides) directly into the playground.
+
+## Core PDF Tools
+
+- [Compress PDF](https://eluntra.vercel.app/compress-pdf): Shrink PDF file size with Extreme, Recommended, and Less compression presets.
+- [Compress PDF Under 1MB](https://eluntra.vercel.app/compress-pdf-under-1mb): Reduce oversized PDFs below 1 MB for job, visa, and university portals.
+- [Compress PDF for Email](https://eluntra.vercel.app/compress-pdf-for-email): Shrink PDF attachments for Gmail, Outlook, and corporate email limits.
+- [Merge PDF](https://eluntra.vercel.app/merge-pdf): Combine multiple PDF documents in exact visual order with Page 1 thumbnails.
+- [Merge PDF Online Free](https://eluntra.vercel.app/merge-pdf-online-free): Free, watermark-free PDF combiner with no sign-up required.
+- [Image to PDF](https://eluntra.vercel.app/image-to-pdf): Convert JPG, PNG, and WebP images into a print-ready multi-page PDF.
+- [JPG to PDF Converter](https://eluntra.vercel.app/jpg-to-pdf-converter): Turn camera photos, scans, and receipts into one clean PDF.
+
+## Video Tools
+
+- [Compress Video](https://eluntra.vercel.app/compress-video): Shrink heavy MP4, MOV, and WebM recordings right in the browser.
+- [Compress Video for WhatsApp](https://eluntra.vercel.app/compress-video-for-whatsapp): Reduce video size under WhatsApp media limits while preserving clarity.
+- [Compress Video for Discord](https://eluntra.vercel.app/compress-video-for-discord): Shrink gaming clips and screen captures under Discord's 10 MB free upload cap.
+- [MP4 Converter](https://eluntra.vercel.app/mp4-converter): Convert MOV, WebM, and MKV videos into universally playable MP4 files.
+- [MOV to MP4](https://eluntra.vercel.app/mov-to-mp4): Convert Apple QuickTime (.mov) videos from iPhone and Mac to MP4.
+- [Video Converter](https://eluntra.vercel.app/video-converter): Re-encode videos between MP4 and WebM with selectable quality presets.
+- [Video to GIF](https://eluntra.vercel.app/video-to-gif): Turn short MP4, MOV, and WebM clips into smooth looping animated GIFs.
+
+## Image Tools
+
+- [Compress Image](https://eluntra.vercel.app/compress-image): Batch reduce JPG, PNG, and WebP file size without visible quality loss.
+- [Compress Image Under 100KB](https://eluntra.vercel.app/compress-image-under-100kb): Shrink portraits, passport photos, and scans below 100 KB for strict form limits.
+- [Convert Image](https://eluntra.vercel.app/convert-image): Batch convert images between WebP, JPG, and PNG formats instantly.
+- [WebP to JPG Converter](https://eluntra.vercel.app/webp-to-jpg-converter): Convert WebP downloads into universally compatible JPG files.
+
+## Audio Tools
+
+- [Compress Audio](https://eluntra.vercel.app/compress-audio): Shrink MP3, WAV, M4A, OGG, and FLAC files with Extreme, Recommended, or Light presets.
+- [Compress Audio for WhatsApp](https://eluntra.vercel.app/compress-audio-for-whatsapp): Reduce large voice recordings and WAV files for fast WhatsApp sharing.
+- [MP3 Converter](https://eluntra.vercel.app/mp3-converter): Convert WAV, M4A, OGG, FLAC, or video tracks into portable audio formats.
+- [MP4 to MP3](https://eluntra.vercel.app/mp4-to-mp3): Extract crisp audio tracks directly from MP4 videos in the browser.
+- [Video to MP3](https://eluntra.vercel.app/video-to-mp3): Pull clean audio from MP4, MOV, and WebM lectures or interviews.
+- [Audio Converter](https://eluntra.vercel.app/audio-converter): Convert between WAV, MP3-compatible audio, and WebM Opus with sample rate control.
+- [Audio Cleaner & Silence Trimmer](https://eluntra.vercel.app/enhance-audio): Remove background hum, normalize voice loudness, and trim dead silence.
+- [Remove Background Noise from Audio](https://eluntra.vercel.app/remove-background-noise-from-audio): Clean room noise, fan rumble, and uneven volume in voice recordings.
+
+## AI & Document Studios
+
+- [Text Editor & Multi-Format Studio](https://eluntra.vercel.app/text-editor): Write or paste styled rich text and export directly to PDF, Word (DOCX), or PowerPoint (PPTX).
+- [Audio to Transcript & Notes](https://eluntra.vercel.app/audio-to-text): Transcribe audio or video into summaries, action items, and DOCX/PDF/PPTX exports.
+- [PDF to Audio Podcast](https://eluntra.vercel.app/pdf-to-audio): Turn any PDF report into a spoken executive briefing or 2-speaker AI podcast.
+
+## Key Use Cases
+
+- Preparing PDFs under 1 MB or 10 MB for job applications, visa portals, and email attachments.
+- Compressing videos for Discord (under 10 MB), WhatsApp (under 16 MB), and Slack without installing FFmpeg.
+- Batch converting WebP/PNG/JPG assets and shrinking images under 100 KB for fast web performance.
+- Cleaning voice recordings, extracting audio from videos, and turning recordings into written meeting notes.
+- Turning long PDF reports into spoken audio briefings or drafting multi-format documents (PDF/DOCX/PPTX).
+
+## Legal & Contact
+
+- [Home](https://eluntra.vercel.app/)
+- [Sitemap](https://eluntra.vercel.app/sitemap.xml)
+- [Contact](https://eluntra.vercel.app/contact)
+- [Privacy Policy](https://eluntra.vercel.app/privacy)
+- [Terms of Service](https://eluntra.vercel.app/terms)

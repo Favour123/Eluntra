@@ -1,4 +1,8 @@
-import { stripExtension, type ProcessedFileResult } from './mediaProcessors';
+import {
+  stripExtension,
+  type CompressionLevel,
+  type ProcessedFileResult,
+} from './mediaProcessors';
 
 export type AudioOutputFormat = 'wav' | 'mp3' | 'webm';
 export type VideoOutputFormat = 'mp4' | 'webm';
@@ -225,6 +229,153 @@ async function encodeAudioBufferToWebm(audioBuffer: AudioBuffer): Promise<Blob |
 
     recorder.stop();
     return await done;
+  } finally {
+    await ctx.close().catch(() => {});
+  }
+}
+
+/**
+ * Compresses audio files using MediaRecorder Opus (32 / 64 / 128 kbps) for strong
+ * real-world reduction on MP3/M4A/OGG/WebM/WAV, with instant OfflineAudioContext
+ * downsampling fallback for long WAV files or browsers without Opus MediaRecorder.
+ */
+export async function compressAudioFile(
+  file: File,
+  level: CompressionLevel,
+  onProgress?: (pct: number) => void
+): Promise<ProcessedFileResult> {
+  onProgress?.(5);
+  const decoded = await decodeFileToAudioBuffer(file);
+  const durationLabel = formatDuration(decoded.duration);
+
+  const presets: Record<
+    CompressionLevel,
+    { audioBitsPerSecond: number; wavSampleRate: number; mono: boolean; opusLabel: string; wavLabel: string }
+  > = {
+    extreme: {
+      audioBitsPerSecond: 32_000,
+      wavSampleRate: 16_000,
+      mono: true,
+      opusLabel: '32 kbps Opus · Mono',
+      wavLabel: '16 kHz Mono WAV',
+    },
+    recommended: {
+      audioBitsPerSecond: 64_000,
+      wavSampleRate: 22_050,
+      mono: false,
+      opusLabel: '64 kbps Opus · Balanced',
+      wavLabel: '22.05 kHz WAV',
+    },
+    less: {
+      audioBitsPerSecond: 128_000,
+      wavSampleRate: 32_000,
+      mono: false,
+      opusLabel: '128 kbps Opus · High fidelity',
+      wavLabel: '32 kHz WAV',
+    },
+  };
+
+  const preset = presets[level];
+  const isUncompressedWav =
+    file.type === 'audio/wav' ||
+    file.type === 'audio/x-wav' ||
+    file.name.toLowerCase().endsWith('.wav');
+
+  const opusMime =
+    typeof MediaRecorder !== 'undefined'
+      ? ['audio/webm;codecs=opus', 'audio/webm'].find((m) => MediaRecorder.isTypeSupported(m))
+      : undefined;
+
+  // Instant OfflineAudioContext downsampling for long WAVs or when Opus MediaRecorder is unavailable
+  if (!opusMime || (isUncompressedWav && decoded.duration > 20)) {
+    const targetChannels = preset.mono ? 1 : Math.min(2, decoded.numberOfChannels);
+    const targetRate = Math.min(decoded.sampleRate, preset.wavSampleRate);
+    const targetLength = Math.max(1, Math.ceil((decoded.length * targetRate) / decoded.sampleRate));
+
+    const offline = new OfflineAudioContext(targetChannels, targetLength, targetRate);
+    const src = offline.createBufferSource();
+    src.buffer = decoded;
+    src.connect(offline.destination);
+    src.start(0);
+    onProgress?.(45);
+
+    const rendered = await offline.startRendering();
+    const blob = encodeAudioBufferToWav(rendered);
+    onProgress?.(100);
+
+    return {
+      blob,
+      filename: `${stripExtension(file.name)}-compressed.wav`,
+      originalSize: file.size,
+      processedSize: blob.size,
+      mimeType: 'audio/wav',
+      summary: `${durationLabel} · ${preset.wavLabel}`,
+    };
+  }
+
+  // Prepare buffer (mix down to mono for extreme compression)
+  let bufferToEncode = decoded;
+  if (preset.mono && decoded.numberOfChannels > 1) {
+    const monoCtx = new OfflineAudioContext(1, decoded.length, decoded.sampleRate);
+    const monoSrc = monoCtx.createBufferSource();
+    monoSrc.buffer = decoded;
+    monoSrc.connect(monoCtx.destination);
+    monoSrc.start(0);
+    bufferToEncode = await monoCtx.startRendering();
+  }
+
+  const ctx = createAudioContext(bufferToEncode.sampleRate);
+  try {
+    const dest = ctx.createMediaStreamDestination();
+    const source = ctx.createBufferSource();
+    source.buffer = bufferToEncode;
+    source.connect(dest);
+
+    const chunks: BlobPart[] = [];
+    const recorder = new MediaRecorder(dest.stream, {
+      mimeType: opusMime,
+      audioBitsPerSecond: preset.audioBitsPerSecond,
+    });
+
+    recorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) chunks.push(e.data);
+    };
+
+    const done = new Promise<Blob>((resolve, reject) => {
+      recorder.onstop = () => resolve(new Blob(chunks, { type: 'audio/webm' }));
+      recorder.onerror = () => reject(new Error('Audio compression failed during Opus encoding.'));
+    });
+
+    const startTime = performance.now();
+    const totalMs = Math.max(200, bufferToEncode.duration * 1000);
+    const progressTimer = window.setInterval(() => {
+      if (!onProgress) return;
+      const elapsed = performance.now() - startTime;
+      const pct = Math.min(96, Math.max(8, Math.round((elapsed / totalMs) * 95)));
+      onProgress(pct);
+    }, 150);
+
+    try {
+      recorder.start(250);
+      source.start(0);
+      await new Promise<void>((resolve) => {
+        source.onended = () => resolve();
+      });
+      recorder.stop();
+      const blob = await done;
+      onProgress?.(100);
+
+      return {
+        blob,
+        filename: `${stripExtension(file.name)}-compressed.webm`,
+        originalSize: file.size,
+        processedSize: blob.size,
+        mimeType: 'audio/webm',
+        summary: `${durationLabel} · ${preset.opusLabel} · ${(bufferToEncode.sampleRate / 1000).toFixed(1)} kHz`,
+      };
+    } finally {
+      window.clearInterval(progressTimer);
+    }
   } finally {
     await ctx.close().catch(() => {});
   }

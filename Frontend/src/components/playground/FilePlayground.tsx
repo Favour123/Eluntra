@@ -41,6 +41,7 @@ import {
   type ImageToPdfOptions,
 } from '@/lib/processors/pdfProcessors';
 import {
+  compressAudioFile,
   convertAudioOrExtractFromVideo,
   convertVideoFile,
   enhanceAndTrimAudio,
@@ -382,6 +383,16 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
         for (let i = 0; i < rawFiles.length; i++) {
           outputs.push(await enhanceAndTrimAudio(rawFiles[i], audioEnhance));
           setProgress(Math.round(((i + 1) / rawFiles.length) * 100));
+        }
+      } else if (slug === 'compress-audio') {
+        for (let i = 0; i < rawFiles.length; i++) {
+          const fileBase = (i / rawFiles.length) * 100;
+          const fileSpan = 100 / rawFiles.length;
+          outputs.push(
+            await compressAudioFile(rawFiles[i], compressionLevel, (pct) =>
+              setProgress(Math.min(100, Math.round(fileBase + (pct / 100) * fileSpan)))
+            )
+          );
         }
       }
 
@@ -774,8 +785,11 @@ export function FilePlayground({ slug }: FilePlaygroundProps) {
                 </h2>
               </div>
 
-              {/* Compression level radio cards (Compress PDF, Compress Video, Compress Image) */}
-              {(slug === 'compress-pdf' || slug === 'compress-video' || slug === 'compress-image') && (
+              {/* Compression level radio cards (Compress PDF, Compress Video, Compress Image, Compress Audio) */}
+              {(slug === 'compress-pdf' ||
+                slug === 'compress-video' ||
+                slug === 'compress-image' ||
+                slug === 'compress-audio') && (
                 <div className="mt-5 space-y-3" role="radiogroup" aria-label="Compression level">
                   {COMPRESSION_OPTIONS.map((opt) => {
                     const selected = compressionLevel === opt.id;

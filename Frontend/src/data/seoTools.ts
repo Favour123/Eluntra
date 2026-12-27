@@ -15,6 +15,7 @@ export type ToolSubAction =
   | 'vid-trim'
   | 'vid-gif'
   | 'vid-audio'
+  | 'audio-compress'
   | 'audio-convert'
   | 'audio-enhance'
   | 'audio-transcribe'
@@ -187,6 +188,17 @@ export const SEO_TOOLS: SeoToolItem[] = [
   },
 
   // Audio Tools
+  {
+    id: 'tool-compress-audio',
+    label: 'Compress Audio',
+    slug: '#compress-audio',
+    href: '/compress-audio',
+    shortDesc: 'Shrink MP3, WAV, M4A, and OGG audio files with extreme, recommended, or light presets.',
+    category: 'Audio Tools',
+    targetModule: 'video',
+    subAction: 'audio-compress',
+    popular: true,
+  },
   {
     id: 'tool-mp3-converter',
     label: 'MP3 Converter',
